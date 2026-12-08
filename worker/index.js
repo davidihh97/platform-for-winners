@@ -128,10 +128,10 @@ async function api(request, env, url) {
   if ((r = p.match(/^\/api\/universities\/([a-z0-9-]+)$/)) && m === 'GET') {
     const u = C.unisById[r[1]];
     need(u, 404, 'Universidad no encontrada');
-    const { results } = await env.DB.prepare('SELECT topic, SUM(correct) AS c, SUM(total) AS t FROM pf_attempts WHERE student_id = ? AND university = ? GROUP BY topic').bind(st.id, u.id).all();
-    const prog = Object.fromEntries(results.map((x) => [x.topic, { correct: x.c, total: x.t }]));
+    const prog = await topicProgress(env, st.id, u.id);
     return json({
       ...u,
+      passScore: C.general.passScore ?? 70,
       subjects: (u.subjects || []).map((s) => ({
         ...s,
         units: (s.units || []).map((un) => ({ ...un, topics: (un.topics || []).map((t) => ({ id: t.id, name: t.name, ready: !!C.lessonFor(t), progress: prog[t.id] || null })) })),
@@ -140,7 +140,13 @@ async function api(request, env, url) {
   }
   if ((r = p.match(/^\/api\/topic\/([a-z0-9-]+)\/([a-z0-9-]+)$/)) && m === 'GET') {
     const { u, t, lesson } = topicOf(C, r[1], r[2]);
+    // Siguiente tema con contenido (en el orden del temario) para sugerirlo al terminar.
+    const list = allTopics(u).filter((x) => C.lessonFor(x));
+    const next = list[list.findIndex((x) => x.id === t.id) + 1] || null;
+    const prog = (await topicProgress(env, st.id, u.id))[t.id] || null;
     return json({
+      evaluation: { questions: Math.max(3, Math.min(Number(C.general.evalQuestions) || 10, 30)), passScore: C.general.passScore ?? 70, ...(prog || {}) },
+      next: next && { id: next.id, name: next.name },
       university: { id: u.id, sigla: u.sigla, name: u.name },
       topic: { id: t.id, name: t.name, subject: t.subject },
       lesson: lesson && { id: lesson.id, title: lesson.title, theory: lesson.theory || [], exercises: (lesson.exercises || []).length },
@@ -149,22 +155,31 @@ async function api(request, env, url) {
   if (p === '/api/practice' && m === 'POST') {
     const b = await readBody(request);
     need(!(await limited(env, `pf-q:${st.id}`, 400, 3600)), 429, 'Has generado muchas preguntas seguidas. Descansa unos minutos.');
+    const seen = await seenCounts(env, st.id);
     if (b.mode === 'simulador') {
       const u = C.unisById[b.university];
       need(u, 404, 'Universidad no encontrada');
       const fac = (u.faculties || [])[Number(b.faculty)];
       const wanted = fac ? new Set(fac.subjects.map((x) => x.toLowerCase())) : null;
-      const ids = [...new Set(allTopics(u).filter((t) => !wanted || wanted.has(String(t.subject).toLowerCase())).map((t) => C.lessonFor(t)?.id).filter(Boolean))];
-      need(ids.length, 404, 'El simulador de esta universidad estará disponible pronto.');
+      // Un tema representativo por lección (para registrar en qué tema falló).
+      const byLesson = new Map();
+      for (const t of allTopics(u)) {
+        if (wanted && !wanted.has(String(t.subject).toLowerCase())) continue;
+        const l = C.lessonFor(t);
+        if (l && (l.exercises || []).length && !byLesson.has(l.id)) byLesson.set(l.id, { lesson: l, topic: t.id });
+      }
+      need(byLesson.size, 404, 'El simulador de esta universidad estará disponible pronto.');
       const n = Math.min(Number(b.count) || 20, 60);
-      const order = shuffle(ids);
-      const qs = Array.from({ length: n }, (_, i) => questionFrom(C.lessons[order[i % order.length]]));
-      return json({ questions: await storeQuestions(env, st.id, qs.filter(Boolean)), minutes: Math.ceil(n * 1.3) });
+      const order = shuffle([...byLesson.values()]);
+      const qs = Array.from({ length: n }, (_, i) => order[i % order.length]).map(({ lesson, topic }) => ({ ...pickQuestions(lesson, 1, seen)[0], topic }));
+      return json({ questions: await storeQuestions(env, st.id, qs.filter((q) => q.q)), minutes: Math.ceil(n * 1.3) });
     }
-    const { lesson } = topicOf(C, b.university, b.topic);
+    const { t, lesson } = topicOf(C, b.university, b.topic);
     need(lesson && (lesson.exercises || []).length, 404, 'Los ejercicios de este tema estarán disponibles pronto.');
-    const n = Math.min(Number(b.count) || 5, 10);
-    return json({ questions: await storeQuestions(env, st.id, pickQuestions(lesson, n)) });
+    const evalN = Math.max(3, Math.min(Number(C.general.evalQuestions) || 10, 30));
+    const n = b.mode === 'evaluacion' ? evalN : Math.min(Number(b.count) || 5, 10);
+    const qs = pickQuestions(lesson, n, seen).map((q) => ({ ...q, topic: t.id }));
+    return json({ questions: await storeQuestions(env, st.id, qs), passScore: C.general.passScore ?? 70 });
   }
   if (p === '/api/check' && m === 'POST') {
     const b = await readBody(request);
@@ -177,18 +192,42 @@ async function api(request, env, url) {
     const out = answers.map((a) => {
       const row = byId[String(a.id)];
       if (!row) return { id: a.id, expired: true };
-      return { id: a.id, correct: String(a.choice) === row.answer, answer: row.answer, explain: row.explain };
+      const choice = a.choice == null ? null : String(a.choice);
+      return { id: a.id, correct: choice === row.answer, answer: row.answer, explain: row.explain, row, choice };
     });
     const graded = out.filter((x) => !x.expired);
+    const mode = ['simulador', 'evaluacion'].includes(b.mode) ? b.mode : 'ejercicio';
+    const passScore = Number(C.general.passScore ?? 70);
+    let summary = null;
     if (graded.length) {
       const uni = C.unisById[b.university] ? b.university : 'general';
-      await env.DB.batch([
-        env.DB.prepare(`DELETE FROM pf_pending_answers WHERE student_id = ? AND id IN (${marks})`).bind(st.id, ...ids),
-        env.DB.prepare('INSERT INTO pf_attempts (student_id, university, topic, kind, correct, total, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-          .bind(st.id, uni, String(b.topic || 'simulador').slice(0, 60), b.mode === 'simulador' ? 'simulador' : 'ejercicio', graded.filter((x) => x.correct).length, graded.length, Date.now()),
-      ]);
+      const ok = graded.filter((x) => x.correct).length;
+      await env.DB.prepare(`DELETE FROM pf_pending_answers WHERE student_id = ? AND id IN (${marks})`).bind(st.id, ...ids).run();
+      const att = await env.DB.prepare('INSERT INTO pf_attempts (student_id, university, topic, kind, correct, total, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id')
+        .bind(st.id, uni, String(b.topic || 'simulador').slice(0, 60), mode, ok, graded.length, Date.now()).first();
+      await env.DB.batch(graded.map((x) => env.DB.prepare('INSERT INTO pf_attempt_items (attempt_id, student_id, ex_key, topic, q, options, choice, answer, correct, explain) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(att.id, st.id, x.row.ex_key, x.row.topic, x.row.q || '', x.row.options, x.choice, x.row.answer, x.correct ? 1 : 0, x.row.explain || '')));
+      const score = Math.round((ok / graded.length) * 100);
+      summary = { attempt: att.id, correct: ok, total: graded.length, score, passScore, passed: score >= passScore };
     }
-    return json({ results: out });
+    return json({ results: out.map(({ row, choice, ...x }) => x), summary });
+  }
+  // Intentos anteriores (solo la nota) y el detalle de uno para revisar los errores.
+  if (p === '/api/attempts' && m === 'GET') {
+    const uni = url.searchParams.get('university') || '';
+    const topic = url.searchParams.get('topic') || '';
+    const { results } = await env.DB.prepare(
+      'SELECT id, topic, kind, correct, total, created_at FROM pf_attempts WHERE student_id = ? AND university = ? AND (? = \'\' OR topic = ?) ORDER BY id DESC LIMIT 50'
+    ).bind(st.id, uni, topic, topic).all();
+    return json(results);
+  }
+  if ((r = p.match(/^\/api\/attempts\/(\d+)$/)) && m === 'GET') {
+    const att = await env.DB.prepare('SELECT * FROM pf_attempts WHERE id = ? AND student_id = ?').bind(Number(r[1]), st.id).first();
+    need(att, 404, 'Intento no encontrado');
+    const { results } = await env.DB.prepare('SELECT topic, q, options, choice, answer, correct, explain FROM pf_attempt_items WHERE attempt_id = ? ORDER BY id').bind(att.id).all();
+    const u = C.unisById[att.university];
+    const names = Object.fromEntries((u ? allTopics(u) : []).map((t) => [t.id, t.name]));
+    return json({ ...att, items: results.map((x) => ({ ...x, options: safeJson(x.options), topicName: names[x.topic] || null })) });
   }
   return fail(404, 'No encontrado');
 }
@@ -210,31 +249,61 @@ const shuffle = (a) => {
   return a;
 };
 
-function questionFrom(lesson, ex) {
-  const list = lesson?.exercises || [];
-  for (let i = 0; i < 4; i++) {
-    try {
-      return makeQuestion(ex || list[Math.floor(Math.random() * list.length)]);
-    } catch (e) {
-      console.error('ejercicio con error', lesson?.id, e.message);
-      ex = null;
-    }
-  }
-  return null;
+// Progreso por tema: aciertos totales y mejor nota de evaluación.
+async function topicProgress(env, studentId, uni) {
+  const { results } = await env.DB.prepare(
+    `SELECT topic, SUM(correct) AS c, SUM(total) AS t,
+       MAX(CASE WHEN kind = 'evaluacion' THEN correct * 100 / total END) AS best,
+       SUM(kind = 'evaluacion') AS evals
+     FROM pf_attempts WHERE student_id = ? AND university = ? GROUP BY topic`
+  ).bind(studentId, uni).all();
+  return Object.fromEntries(results.map((x) => [x.topic, { correct: x.c, total: x.t, best: x.best, evals: x.evals }]));
 }
 
-// Recorre los ejercicios de la lección en orden aleatorio (sin repetir hasta agotarlos).
-function pickQuestions(lesson, n) {
-  const pool = [];
-  while (pool.length < n) pool.push(...shuffle(lesson.exercises));
-  return pool.slice(0, n).map((ex) => questionFrom(lesson, ex)).filter(Boolean);
+const safeJson = (t) => {
+  try {
+    return JSON.parse(t);
+  } catch {
+    return null;
+  }
+};
+
+// Cuántas veces vio el estudiante cada ejercicio (para no repetirle los mismos).
+async function seenCounts(env, studentId) {
+  const { results } = await env.DB.prepare('SELECT ex_key, COUNT(*) AS n FROM pf_attempt_items WHERE student_id = ? AND ex_key IS NOT NULL GROUP BY ex_key').bind(studentId).all();
+  return Object.fromEntries(results.map((x) => [x.ex_key, x.n]));
+}
+
+// Elige n preguntas de la lección: primero los ejercicios que el estudiante vio menos veces
+// (las plantillas cambian sus datos en cada intento). Un ejercicio con error se salta.
+function pickQuestions(lesson, n, seen = {}) {
+  const list = (lesson.exercises || []).map((ex, i) => ({ ex, key: `${lesson.id}#${i}`, r: Math.random() }));
+  const out = [];
+  for (let round = 0; out.length < n && round < 6; round++) {
+    const order = list.map((x) => ({ ...x, s: (seen[x.key] || 0) + round * 1000 })).sort((a, b) => a.s - b.s || a.r - b.r);
+    for (const x of order) {
+      if (out.length >= n) break;
+      // En un mismo intento, una pregunta fija no se repite; una plantilla sí (con otros datos).
+      if (round > 0 && x.ex.type === 'fija') continue;
+      try {
+        const q = makeQuestion(x.ex);
+        if (out.some((y) => y.q === q.q)) continue;
+        out.push({ ...q, exKey: x.key });
+        seen[x.key] = (seen[x.key] || 0) + 1;
+      } catch (e) {
+        console.error('ejercicio con error', x.key, e.message);
+      }
+    }
+  }
+  return out;
 }
 
 // Guarda las respuestas en el servidor; el navegador solo recibe enunciado y opciones.
 async function storeQuestions(env, studentId, qs) {
   const exp = Date.now() + 6 * 3600_000;
   const rows = qs.map((q) => ({ id: randomToken().slice(0, 16), ...q }));
-  if (rows.length) await env.DB.batch(rows.map((q) => env.DB.prepare('INSERT INTO pf_pending_answers (id, student_id, answer, explain, expires_at) VALUES (?, ?, ?, ?, ?)').bind(q.id, studentId, q.answer, q.explain || '', exp)));
+  if (rows.length) await env.DB.batch(rows.map((q) => env.DB.prepare('INSERT INTO pf_pending_answers (id, student_id, answer, explain, expires_at, q, options, ex_key, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(q.id, studentId, q.answer, q.explain || '', exp, q.q, JSON.stringify(q.options), q.exKey || null, q.topic || null)));
   return rows.map(({ id, q, options }) => ({ id, q, options }));
 }
 

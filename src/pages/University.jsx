@@ -81,13 +81,15 @@ export default function University({ id }) {
               <div className="unit" key={ui}>
                 {un.name !== s.name && <h4>{un.name}</h4>}
                 {un.topics.map((t) => {
+                  const best = t.progress?.best;
                   const pct = t.progress ? t.progress.correct / Math.max(1, t.progress.total) : null;
-                  const dot = pct === null ? '' : pct >= 0.7 ? ' on' : ' mid';
+                  const done = best != null && best >= (u.passScore ?? 70);
+                  const dot = done ? ' on' : pct === null ? '' : ' mid';
                   return t.ready ? (
                     <a key={t.id} className="topic ready" {...linkProps(`/u/${u.id}/${t.id}`)}>
                       <i className={'dot' + dot} />
                       <span className="n">{t.name}</span>
-                      <span className="arrow small">{pct === null ? 'Estudiar' : Math.round(pct * 100) + ' %'}</span>
+                      <span className="arrow small">{done ? `✓ ${best} %` : best != null ? `Evaluación ${best} %` : pct === null ? 'Estudiar' : 'En práctica'}</span>
                     </a>
                   ) : (
                     <div key={t.id} className="topic">

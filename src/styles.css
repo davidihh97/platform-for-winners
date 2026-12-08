@@ -288,3 +288,18 @@ dialog { border: 1px solid var(--line); border-radius: var(--r); padding: 20px; 
 dialog::backdrop { background: var(--scrim); }
 .spin { width: 22px; height: 22px; border: 2px solid var(--line-2); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; margin: 80px auto; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.attempts { margin-top: 18px; }
+.att { border-bottom: 1px solid var(--line); }
+.att-row { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 4px; background: none; border: 0; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.att-row:hover { background: var(--wash); }
+.att-kind { font-weight: 600; min-width: 96px; }
+.att-score { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--bad); }
+.att-score.ok { color: var(--ok); }
+.att-detail { padding: 0 4px 18px; }
+.ok-t { color: var(--ok); }
+.bad-t { color: var(--bad); }
+.eval-box { margin-top: 24px; padding: 22px; border: 1px solid var(--line-2); border-radius: 16px; }
+.eval-box .big { font-size: 34px; font-weight: 600; letter-spacing: -.02em; }
+.badge-ok { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ok); border: 1px solid var(--ok); }
+.score.pass b { color: var(--ok); }
+.score.fail b { color: var(--bad); }

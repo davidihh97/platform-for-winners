@@ -2,6 +2,9 @@
 export default {
   price: 50,
   accessDays: 365,
+  // Evaluación de cada tema: número de preguntas y nota mínima (%) para marcarlo como dominado.
+  evalQuestions: 10,
+  passScore: 70,
   wa: '593999769785',
   bank: {
     name: 'Banco Pichincha',

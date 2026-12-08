@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { linkProps } from '../lib/router.js';
 import { facultyKey } from './University.jsx';
 import Quiz from './Quiz.jsx';
+import Attempts from './Attempts.jsx';
 
 const SIZES = [20, 40, 60];
 
@@ -24,6 +25,8 @@ export default function Simulator({ uni }) {
               {SIZES.map((s) => <button key={s} className={'chip' + (n === s ? ' on' : '')} onClick={() => setN(s)}>{s} preguntas</button>)}
             </div>
             <button className="btn" style={{ marginTop: 28 }} onClick={() => setStarted(true)}>Empezar</button>
+            <h3 style={{ marginTop: 48 }}>Mis simulacros anteriores</h3>
+            <Attempts university={uni} topic="simulador" />
           </>
         ) : (
           <Quiz university={uni} topic="simulador" mode="simulador" count={n} faculty={faculty} />

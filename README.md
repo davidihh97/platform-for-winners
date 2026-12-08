@@ -29,6 +29,15 @@ platform.forwinnersec.com  (este repositorio: Worker + app React)          admin
 2. Transfiere y envía el comprobante **por WhatsApp** o lo sube en la pantalla de pago (la orden pasa a «revisar»).
 3. En **admin.forwinnersec.com → Plataforma → Pagos** aparece la notificación (contador en el menú y aviso del navegador). Se compara con el estado de cuenta (o el correo del banco que llega a pagos@forwinnersec.com → Gmail) y se pulsa **Activar**: el acceso queda activo por `accessDays` días. **Rechazar** pide un motivo que el estudiante ve en su pantalla.
 
+## Evaluación de cada tema
+
+Cada tema tiene cuatro pestañas: **Teoría**, **Práctica** (libre, con la explicación al calificar), **Evaluación** y **Mis intentos**.
+
+- La evaluación trae `evalQuestions` preguntas (10 por defecto), eligiendo primero los ejercicios que el estudiante **vio menos veces**; en un mismo intento no se repite una pregunta y las plantillas cambian sus datos.
+- Con `passScore` % o más (70 por defecto) el tema queda **dominado** (✓ en el temario). No bloquea: el estudiante puede ir al tema que quiera, y se le sugiere el siguiente.
+- En **Mis intentos** ve solo la nota de cada intento anterior y, al abrirlo, cada pregunta con su respuesta, la correcta y la explicación (filtro «solo las que fallé»). Lo mismo para los simuladores.
+- Cada respuesta se guarda en `pf_attempt_items` (migración `0003`). Ambos valores se editan en el panel (General).
+
 ## Editor (admin.forwinnersec.com → Plataforma → Editor)
 
 Todo el contenido vive en la tabla `pf_content` como documentos JSON con **borrador** y **publicado**; la plataforma solo muestra lo publicado (se actualiza en ≤ 30 s). Cada publicación queda en `pf_content_history`.
@@ -75,4 +84,4 @@ npx vite build && npx wrangler dev --port 8789   # app + API en http://localhost
 
 ## Base de datos (tablas pf_*)
 
-`pf_students`, `pf_sessions`, `pf_orders`, `pf_attempts`, `pf_pending_answers` (`0001`), `pf_content`, `pf_content_history` (`0002`). `pf_bank_emails` queda de la versión con lectura automática de correos. Las migraciones de este repositorio se anotan en su propia tabla (`platform_migrations`) para no mezclarse con las de la web.
+`pf_students`, `pf_sessions`, `pf_orders`, `pf_attempts`, `pf_pending_answers` (`0001`), `pf_content`, `pf_content_history` (`0002`), `pf_attempt_items` (`0003`). `pf_bank_emails` queda de la versión con lectura automática de correos. Las migraciones de este repositorio se anotan en su propia tabla (`platform_migrations`) para no mezclarse con las de la web.

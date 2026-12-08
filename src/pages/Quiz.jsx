@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
 
-export default function Quiz({ university, topic, mode = 'ejercicio', count, faculty, onDone }) {
+export default function Quiz({ university, topic, mode = 'ejercicio', count, faculty, onDone, next }) {
+  const [summary, setSummary] = useState(null);
   const [qs, setQs] = useState(null);
   const [minutes, setMinutes] = useState(null);
   const [sel, setSel] = useState({});
@@ -16,6 +17,7 @@ export default function Quiz({ university, topic, mode = 'ejercicio', count, fac
     setQs(null);
     setSel({});
     setRes(null);
+    setSummary(null);
     setErr('');
     sent.current = false;
     try {
@@ -40,7 +42,8 @@ export default function Quiz({ university, topic, mode = 'ejercicio', count, fac
     try {
       const r = await api('/check', { method: 'POST', body: { university, topic, mode, answers: qs.map((q) => ({ id: q.id, choice: sel[q.id] ?? null })) } });
       setRes(Object.fromEntries(r.results.map((x) => [x.id, x])));
-      onDone?.();
+      setSummary(r.summary);
+      onDone?.(r.summary);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
       sent.current = false;
@@ -68,11 +71,17 @@ export default function Quiz({ university, topic, mode = 'ejercicio', count, fac
   return (
     <div>
       {res ? (
-        <div className="score">
-          <b>{correct}/{qs.length}</b>
-          <span className="mute">{correct === qs.length ? '¡Perfecto!' : correct / qs.length >= 0.7 ? 'Muy bien. Revisa las que fallaste.' : 'Repasa la teoría y vuelve a intentarlo.'}</span>
+        <div className={'score' + (summary ? (summary.passed ? ' pass' : ' fail') : '')} style={{ flexWrap: 'wrap' }}>
+          <b>{summary ? summary.score + ' %' : `${correct}/${qs.length}`}</b>
+          <span className="mute">
+            {summary && `${summary.correct} de ${summary.total} correctas. `}
+            {mode === 'evaluacion'
+              ? summary?.passed ? `¡Aprobaste! (mínimo ${summary.passScore} %). Tema dominado.` : `Necesitas ${summary?.passScore ?? 70} % para dominar el tema. Revisa abajo en qué te equivocaste y vuelve a intentarlo: las preguntas cambian.`
+              : correct === qs.length ? '¡Perfecto!' : correct / qs.length >= 0.7 ? 'Muy bien. Revisa las que fallaste.' : 'Repasa la teoría y vuelve a intentarlo.'}
+          </span>
           <span className="spacer" />
-          <button className="btn" onClick={load}>Intentar con preguntas nuevas</button>
+          <button className="btn o" onClick={load}>{mode === 'evaluacion' ? 'Nueva evaluación' : 'Intentar con preguntas nuevas'}</button>
+          {next && summary?.passed && <a className="btn" {...next}>Siguiente tema</a>}
         </div>
       ) : (
         minutes && (
@@ -101,7 +110,7 @@ export default function Quiz({ university, topic, mode = 'ejercicio', count, fac
                 );
               })}
             </div>
-            {r && !r.expired && <p className="explain">{r.correct ? '✓ Correcto. ' : '✗ '}{r.explain}</p>}
+            {r && !r.expired && <p className="explain">{r.correct ? '✓ Correcto. ' : `✗ La respuesta correcta es ${r.answer}. `}{r.explain}</p>}
           </div>
         );
       })}
