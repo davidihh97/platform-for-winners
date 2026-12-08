@@ -152,7 +152,7 @@ async function api(request, env, url) {
       passScore: C.general.passScore ?? 70,
       subjects: (u.subjects || []).map((s) => ({
         ...s,
-        units: (s.units || []).map((un) => ({ ...un, topics: (un.topics || []).map((t) => ({ id: t.id, name: t.name, ready: !!C.lessonFor(t), progress: prog[t.id] || null })) })),
+        units: (s.units || []).map((un) => ({ ...un, topics: (un.topics || []).map((t) => ({ id: t.id, name: t.name, ready: !!C.lessonFor(t), info: t.info || null, progress: prog[t.id] || null })) })),
       })),
     });
   }

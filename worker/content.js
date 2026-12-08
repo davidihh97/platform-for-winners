@@ -65,6 +65,7 @@ export async function getContent(env) {
     // Lección de un tema: la asignada en el temario o, si no hay, la que coincide por palabra clave.
     lessonFor(topic) {
       if (topic.lesson) return lessons[topic.lesson] || null;
+      if (topic.info) return null;
       const n = norm(topic.name);
       const hit = keywordList.find(([k]) => n.includes(k));
       return hit ? lessons[hit[1]] : null;

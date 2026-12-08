@@ -107,7 +107,7 @@ export default [
     F('El síndrome de Down se debe a:', ['Una copia extra del cromosoma 21', 'La falta de un cromosoma X', 'Un gen recesivo', 'Una infección'], 'Trisomía 21: 47 cromosomas.'),
     F('¿Por qué la hemofilia es más frecuente en hombres?', ['Porque está ligada al cromosoma X y ellos tienen solo uno', 'Porque está en el cromosoma Y', 'Porque es dominante', 'Porque es contagiosa'], 'Con un solo X, un alelo recesivo se expresa.'),
     F('Una flor roja (RR) cruzada con una blanca (BB) da flores rosadas. Es un caso de:', ['Dominancia incompleta', 'Codominancia', 'Dominancia completa', 'Herencia ligada al sexo'], 'El heterocigoto muestra un fenotipo intermedio.'),
-  ], ['genetica mendeliana', 'enfermedades hereditarias', 'herencia', 'leyes de mendel']),
+  ], ['genetica mendeliana', 'enfermedades hereditarias', 'herencia)', 'herencia y', 'herencia biologica', 'leyes de mendel', 'biologia molecular', 'replicacion, transcripcion']),
 
   L('bio-microbiologia-ecologia', 'Microbiología, ecología y recursos naturales', 'Biología', [
     H('Microbiología'),

@@ -132,5 +132,5 @@ export default [
     T('Dos resistencias de {a} Ω y {b} Ω se conectan en paralelo. ¿Cuál es la resistencia equivalente?', { a: '2,3,4,6,12', b: '3,4,6,12' }, 'a*b/(a+b)', { unit: 'Ω', decimals: 2, wrong: ['a+b', '(a+b)/2', 'a*b'], where: 'a != b', explain: 'R = R₁R₂/(R₁ + R₂) = {=a*b}/{=a+b} = {=a*b/(a+b)} Ω' }),
     T('Una onda tiene frecuencia {f} Hz y longitud de onda {l} m. ¿Cuál es su velocidad?', { f: '50..500', l: '0.5,1,2,3,4' }, 'f*l', { unit: 'm/s', wrong: ['f/l', 'l/f', 'f+l'], explain: 'v = λ·f = {l}·{f} = {=f*l} m/s' }),
     F('Al duplicar la velocidad de un cuerpo, su energía cinética:', ['Se cuadruplica', 'Se duplica', 'No cambia', 'Se reduce a la mitad'], 'Ec depende de v²: (2v)² = 4v².'),
-  ], ['trabajo', 'energia', 'potencia', 'electricidad', 'ondas', 'ley de ohm']),
+  ], ['trabajo, energia', 'trabajo mecanico', 'energia', 'potencia', 'electricidad', 'ondas', 'ley de ohm', 'termodinamica', 'calor', 'refraccion', 'optica']),
 ];

@@ -13,13 +13,14 @@ import utnAna from './utn/anatomia.js';
 import utnLen from './utn/lenguaje.js';
 import utnEst from './utn/estadistica.js';
 import utnEmp from './utn/emprendimiento.js';
-import { commonLessons, EXTRA_KEYWORDS, adjustUni } from './comun/index.js';
+import { commonLessons, EXTRA_KEYWORDS, adjustUni, finishUni } from './comun/index.js';
 import { applyExtra } from './extra/index.js';
 
 // 1: UTN. 2: lecciones comunes y temarios de referencia. 3: términos. 4: clases interactivas (Matemática UTN).
 // 5: todas las clases revisadas y ampliadas (worker/defaults/extra/).
+// 6: lecciones para los temas que faltaban (comun/ampliacion.js) y temas informativos (requisitos y pruebas prácticas).
 // Al subir la versión se agregan los documentos nuevos y se actualizan los que nadie editó desde el panel.
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 6;
 
 const UTN_SUBJECTS = [
   ['mat', 'Matemática', utnMat],
@@ -52,15 +53,16 @@ function utn(base) {
 }
 
 export function buildDefaults() {
+  const lessons = [...generic, ...UTN_SUBJECTS.flatMap(([, , l]) => l), ...commonLessons].map((l) =>
+    applyExtra(EXTRA_KEYWORDS[l.id] ? { ...l, keywords: [...new Set([...(l.keywords || []), ...EXTRA_KEYWORDS[l.id]])] } : l)
+  );
+  const titles = Object.fromEntries(lessons.map((l) => [l.id, l.title]));
   const unis = catalog.universities.map((u) => {
     const { topics, ...rest } = u;
     void topics;
     const base = { ...rest, visible: true };
-    return base.id === 'utn' ? utn(base) : adjustUni(base);
+    return base.id === 'utn' ? utn(base) : finishUni(adjustUni(base), titles);
   });
-  const lessons = [...generic, ...UTN_SUBJECTS.flatMap(([, , l]) => l), ...commonLessons].map((l) =>
-    applyExtra(EXTRA_KEYWORDS[l.id] ? { ...l, keywords: [...new Set([...(l.keywords || []), ...EXTRA_KEYWORDS[l.id]])] } : l)
-  );
   return [
     { key: 'general', kind: 'general', title: 'General', value: general },
     ...unis.map((u) => ({ key: `uni:${u.id}`, kind: 'uni', title: `${u.sigla} · ${u.name}`, value: u })),

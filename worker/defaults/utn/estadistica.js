@@ -66,7 +66,7 @@ export default [
     T('La varianza de un conjunto de datos es {v}. ¿Cuál es la desviación estándar?', { v: '4,9,16,25,36,49,64,81,100' }, 'sqrt(v)', { wrong: ['v/2', 'v^2', 'v'], explain: 's = √{v} = {=sqrt(v)}' }),
     T('Nota final: tareas {t} (peso 30 %), prueba {p} (30 %) y examen {e} (40 %). ¿Cuál es el promedio ponderado?', { t: '6..10', p: '5..10', e: '5..10' }, '0.3*t+0.3*p+0.4*e', { decimals: 1, wrong: ['(t+p+e)/3', '0.4*t+0.3*p+0.3*e', 't+p+e'], explain: '0,3·{t} + 0,3·{p} + 0,4·{e} = {=0.3*t+0.3*p+0.4*e|1}' }),
     F('En el conjunto 4, 7, 7, 8, 9, 7, 2, la moda es:', ['7', '8', '6,3', '4'], 'El 7 aparece tres veces.'),
-  ], ['tendencia central', 'dispersion', 'media', 'mediana', 'moda', 'desviacion estandar']),
+  ], ['tendencia central', 'dispersion', 'media aritmetica', 'media, mediana', 'mediana', 'desviacion estandar']),
 
   L('est-probabilidad', 'Introducción a la probabilidad', 'Estadística', [
     LI('Experimento aleatorio: no se sabe el resultado antes (lanzar un dado).', 'Espacio muestral (S): todos los resultados posibles. Dado: {1, 2, 3, 4, 5, 6}.', 'Evento: subconjunto del espacio muestral.'),

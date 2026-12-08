@@ -107,7 +107,7 @@ export default function University({ id }) {
                     <div key={t.id} className="topic">
                       <i className="dot" />
                       <span className="n">{t.name}</span>
-                      <span className="soon">Próximamente</span>
+                      <span className={t.info ? 'soon info' : 'soon'}>{t.info || 'Próximamente'}</span>
                     </div>
                   );
                 })}

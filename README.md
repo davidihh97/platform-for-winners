@@ -77,6 +77,8 @@ Contenido inicial (`worker/defaults/`): se carga solo la primera vez (nunca pisa
 
 Para agregar o quitar universidades y clases: Editor → «Nuevo documento» (en blanco o copiando otro) y «Eliminar». Un tema sin lección asignada busca una por palabras clave; si no encuentra, se muestra como «Próximamente».
 
+Cobertura: los 1.373 temas de las 34 instituciones tienen clase, salvo 77 que son requisitos o pruebas prácticas (portafolio y audición de la UArtes, pruebas físicas, musicales y de dibujo de la UNL, test vocacional y prueba de shuar de la UNAE). Esos temas llevan el campo `info` (por ejemplo «Prueba física») y se muestran con esa etiqueta en lugar de «Próximamente»; se edita en el panel junto a cada tema sin lección. Las lecciones para los temas que faltaban están en `worker/defaults/comun/ampliacion.js` y las reglas de temas informativos, en `finishUni` (`worker/defaults/comun/index.js`).
+
 Carga del contenido: al subir `SEED_VERSION` (`worker/defaults/index.js`) se agregan los documentos nuevos y se **actualizan solo los que nadie editó** desde el panel (los que siguen con `updated_by = 'sistema'` y sin borrador pendiente). Lo editado o eliminado desde el panel se respeta: al eliminar se guarda una marca `deleted:<clave>` para que no vuelva a aparecer.
 
 ## Protección del contenido (capturas y grabación)

@@ -8,22 +8,23 @@ import sociales from './sociales.js';
 import lengua from './lengua.js';
 import matematica from './matematica.js';
 import otros from './otros.js';
+import ampliacion from './ampliacion.js';
 
-export const commonLessons = [...numerico, ...logico, ...abstracto, ...verbal, ...sociales, ...lengua, ...matematica, ...otros];
+export const commonLessons = [...numerico, ...logico, ...abstracto, ...verbal, ...sociales, ...lengua, ...matematica, ...otros, ...ampliacion];
 
 // Palabras clave adicionales para reutilizar las lecciones de la UTN en temas equivalentes de otras universidades.
 export const EXTRA_KEYWORDS = {
-  'ana-digestivo-respiratorio-circulatorio': ['cuerpo humano', 'sistemas del cuerpo', 'sistemas vitales', 'sistema de la nutricion', 'biologia y anatomia'],
+  'ana-digestivo-respiratorio-circulatorio': ['sistemas: digestivo', 'cuerpo humano', 'sistemas del cuerpo', 'sistemas vitales', 'sistema de la nutricion', 'biologia y anatomia'],
   'ana-urinario-nervioso': ['sistemas de relacion', 'organos sensoriales'],
   'ana-oseo-muscular': ['sistemas de la locomocion', 'generalidades de la anatomia'],
   'ana-endocrino-fisiologia': ['procesos vitales', 'procesos y funciones vitales', 'psicobiologia'],
   'ana-enfermedades': ['salud, enfermedad', 'salud publica', 'salud y enfermedad', 'sistema inmune'],
   'bio-genetica': ['genetica', 'biotecnologia', 'adn:'],
-  'bio-celula': ['reproduccion', 'biologia del desarrollo'],
+  'bio-celula': ['organelos celulares', 'organelos', 'reproduccion', 'biologia del desarrollo'],
   'bio-microbiologia-ecologia': ['biodiversidad', 'diversidad biologica', 'biologia animal y vegetal', 'sistemas vivos'],
   'bio-biomoleculas': ['composicion quimica de los seres vivos'],
   'bio-clasificacion': ['generalidades de la biologia', 'seres vivos'],
-  'qui-atomo-tabla': ['estructura de la materia', 'teorias atomicas', 'particulas fundamentales', 'estructura electronica', 'propiedades periodicas', 'clasificacion de la materia', 'conceptos iniciales', 'quimica general', 'el mundo de la quimica', 'fundamentos basicos de quimica'],
+  'qui-atomo-tabla': ['el atomo', 'estructura de la materia', 'teorias atomicas', 'particulas fundamentales', 'estructura electronica', 'propiedades periodicas', 'clasificacion de la materia', 'conceptos iniciales', 'quimica general', 'el mundo de la quimica', 'fundamentos basicos de quimica'],
   'qui-enlace': ['enlace ionico', 'estructuras de lewis', 'enlaces quimicos'],
   'qui-compuestos-reacciones': ['compuestos binarios', 'quimica inorganica', 'la quimica y su lenguaje', 'acidos, bases', 'acidos y bases', 'ionizacion', 'equilibrio quimico', 'cinetica', 'formulacion y nomenclatura', 'nomenclatura y formulacion'],
   'qui-disoluciones-estequiometria': ['soluciones', 'soluciones y concentracion', 'cantidades y reacciones'],
@@ -33,21 +34,33 @@ export const EXTRA_KEYWORDS = {
   'fis-energia-electricidad-ondas': ['circuitos', 'carga electrica', 'campo magnetico', 'electromagnetismo', 'movimiento vibratorio', 'maquinas mecanicas', 'energia'],
   'fis-notacion-unidades': ['cantidades fisicas', 'analisis dimensional', 'introduccion a la fisica', 'fundamentos de fisica', 'medicion'],
   'mat-numeros-reales': ['algebra basica', 'algebra elemental', 'polinomios', 'operaciones con intervalos', 'algebra'],
-  'mat-funciones': ['funciones algebraicas', 'funcion cuadratica', 'funciones:', 'algebra y funciones', 'analisis de las funciones', 'funciones lineales', 'modelos funcionales'],
+  'mat-funciones': ['funcion lineal', 'funciones algebraicas', 'funcion cuadratica', 'funciones:', 'algebra y funciones', 'analisis de las funciones', 'funciones lineales', 'modelos funcionales'],
   'mat-limites-derivadas': ['calculo diferencial'],
   'mat-geometria-analitica-integrales': ['la recta', 'ecuacion cartesiana', 'rectas y circunferencias', 'parabola', 'sistema coordenado', 'segmentos de recta', 'bisectriz'],
   'len-oratoria': ['expresion oral', 'comunicacion oral', 'cualidades del orador', 'la comunicacion:', 'elementos y requerimientos', 'importancia de la voz', 'expresion corporal', 'comunicacion y lenguaje'],
-  'len-produccion-ensayo': ['textos academicos', 'texto cientifico', 'informe academico', 'comunicacion escrita', 'organizadores graficos', 'discurso como intencion'],
-  'len-lectura-critica': ['analisis critico', 'juicio critico', 'evaluacion de discursos', 'veracidad de fuentes', 'estructura de textos', 'analisis, interpretacion'],
+  'len-produccion-ensayo': ['redaccion e inferencias', 'coherencia', 'texto narrativo', 'textos academicos', 'texto cientifico', 'informe academico', 'comunicacion escrita', 'organizadores graficos', 'discurso como intencion'],
   'emp-costos': ['interes simple', 'interes compuesto', 'planificacion financiera', 'matematicas financieras', 'matematica financiera'],
   'emp-entorno': ['emprendimiento y gestion', 'economia, empresa'],
-  'eng-basico': ['present continuous', 'simple past', 'there is / there are', 'wh-questions', 'preposiciones de lugar', 'adverbios de frecuencia', 'verbos regulares e irregulares', 'can / could', 'adjetivos posesivos', 'have + noun'],
-  'lit-literatura': ['homero, dante', 'el teatro:'],
-  'rv-comprension': ['ideas principales'],
-  'ra-patrones': ['rotacion y simetria', 'transformacion 2d a 3d'],
-  'mat-geometria-plana': ['perimetros y areas'],
+  'eng-basico': ['comunicacion funcional', 'present continuous', 'simple past', 'there is / there are', 'wh-questions', 'preposiciones de lugar', 'adverbios de frecuencia', 'verbos regulares e irregulares', 'can / could', 'adjetivos posesivos', 'have + noun'],
+  'mat-geometria-plana': ['perimetros y areas', 'axiomas de punto', 'rectas paralelas', 'circunferencias', 'areas, perimetros'],
+  'ra-patrones': ['analogias de figuras', 'seriacion grafica', 'relaciones de semejanza', 'rotacion y simetria', 'transformacion 2d a 3d', 'reconocer figuras', 'semejanza de objetos', 'razonamiento espacial', 'vistas y proyecciones', 'giros', 'domino'],
+  'rl-proposiciones': ['operaciones logicas'],
+  'soc-historia-ecuador': ['revolucion liberal', 'fuentes historicas', 'historia critica', 'lo indigena', 'precolombinos'],
+  'len-analogias-argumentos': ['logica verbal'],
+  'len-lectura-critica': ['analisis critico', 'juicio critico', 'evaluacion de discursos', 'veracidad de fuentes', 'estructura de textos', 'analisis, interpretacion', 'comprension critica'],
+  'rv-comprension': ['ordenamiento de frases', 'ideas principales', 'causa-efecto', 'ordenacion sintactica', 'orden logico', 'secuencia de oraciones'],
+  'fis-vectores': ['analisis vectorial'],
+  'lit-literatura': ['homero, dante', 'el teatro:', 'textos literarios', 'tragedia'],
+  'soc-filosofia-etica': ['que es la etica'],
+  'at-atencion': ['conjuntos con condicion', 'orden alfabetico', 'busca similar'],
+  'comp-digital': ['pensamiento algoritmico', 'multimedia'],
+  'rv-sinonimos-antonimos': ['sinonimia contextual', 'antonimia contextual'],
+  'rl-series-numericas': ['secuencias numericas', 'distribuciones'],
+  'regla-de-tres': ['reglas de tres'],
   'rn-datos': ['estadistica'],
-  'soc-historia-universal': ['acontecimientos importantes'],
+  'soc-historia-universal': ['acontecimientos importantes', 'edad media', 'revolucion', 'primeras producciones', 'reinos europeos'],
+  'soc-ciudadania': ['componentes del estado', 'seguridad social'],
+  'emp-diseno-gestion': ['trabajo en equipo'],
 };
 
 // Temario de referencia para universidades que no publicaron un desglose oficial.
@@ -103,4 +116,48 @@ export function adjustUni(u) {
     note: [u.note, ref.note || NOTE_REF].filter(Boolean).join(' '),
     subjects: ref.keep ? [...(u.subjects || []).filter((s) => !/contenidos|habilidades sociales/i.test(s.name)), ...subjects] : subjects,
   };
+}
+
+// Temas que no son contenidos de estudio (requisitos, pruebas físicas o artísticas, test vocacional):
+// se muestran con una etiqueta informativa en lugar de «Próximamente».
+const INFO = {
+  uartes: [[/./, 'Requisito de admisión']],
+  unl: [
+    [/^(habilidades motrices|capacidades coordinativas)/, 'Prueba física', 'subject'],
+    [/^(afinacion|sentido del ritmo|ejecucion instrumental)/, 'Prueba de aptitud musical', 'subject'],
+    [/^(dibujo mimetico|retencion de escena|recreacion artistica)/, 'Prueba de aptitud artística', 'subject'],
+  ],
+  unae: [
+    [/vocacion docente|likert|no tiene respuestas|reactivos se analizan/, 'Test vocacional: no tiene respuestas correctas'],
+    [/amikmanaiyamu|nekapmatai|penke chicham/, 'Prueba de idioma shuar'],
+  ],
+};
+// Temas que solo nombran una materia: se desglosan en las lecciones de esa materia.
+const EXPAND = {
+  biologia: ['bio-celula', 'bio-biomoleculas', 'bio-genetica', 'bio-evolucion', 'bio-clasificacion', 'bio-microbiologia-ecologia'],
+  matematica: ['mat-numeros-reales', 'mat-ecuaciones-inecuaciones', 'mat-funciones', 'mat-exp-log', 'mat-trigonometria', 'mat-geometria-plana'],
+  quimica: ['qui-materia', 'qui-atomo-tabla', 'qui-enlace', 'qui-compuestos-reacciones', 'qui-disoluciones-estequiometria', 'qui-organica'],
+  aplicaciones: ['len-lectura-critica'],
+  fisica: ['fis-notacion-unidades', 'fis-vectores', 'fis-cinematica', 'fis-dinamica', 'fis-energia-electricidad-ondas', 'fis-fluidos'],
+};
+const normName = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+
+export function finishUni(u, titles) {
+  const rules = INFO[u.id] || [];
+  const subjects = (u.subjects || []).map((s) => ({
+    ...s,
+    units: (s.units || []).map((un) => ({
+      ...un,
+      topics: (un.topics || []).flatMap((t) => {
+        if (t.lesson) return [t];
+        const n = normName(t.name);
+        const info = rules.find(([re, , on]) => re.test(on === 'subject' ? normName(s.name) : n));
+        if (info) return [{ ...t, info: info[1] }];
+        const ids = EXPAND[n];
+        if (ids) return ids.map((id, i) => ({ id: `${t.id}-${i + 1}`, name: titles[id] || id, lesson: id }));
+        return [t];
+      }),
+    })),
+  }));
+  return { ...u, subjects };
 }
