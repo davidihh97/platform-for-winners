@@ -1,8 +1,11 @@
 // Ampliaciones de las lecciones: partes nuevas de teoría, comprobaciones, ejercicios interactivos y
 // pistas o soluciones paso a paso para ejercicios existentes (patch: { posición: { hint, steps } }).
 import matematicaUtn from './matematica-utn.js';
+import fisicaUtn from './fisica-utn.js';
+import quimicaUtn from './quimica-utn.js';
+import biologiaUtn from './biologia-utn.js';
 
-const ALL = [matematicaUtn];
+const ALL = [matematicaUtn, fisicaUtn, quimicaUtn, biologiaUtn];
 
 export const EXTRA = Object.assign({}, ...ALL);
 

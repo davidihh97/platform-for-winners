@@ -13,7 +13,7 @@ export default [
     H('Ácidos nucleicos'),
     P('Polímeros de nucleótidos (azúcar + fosfato + base nitrogenada).'),
     LI('ADN: desoxirribosa, doble hélice, bases A, T, C, G (A–T, C–G). Guarda la información genética.', 'ARN: ribosa, una cadena, bases A, U, C, G. Tipos: ARNm (mensajero), ARNt (transferencia), ARNr (ribosomal).'),
-    TIP('Si una cadena de ADN tiene 30 % de adenina, tendrá 30 % de timina y el 40 % restante se reparte igual entre C y G (20 % cada una).'),
+    TIP('Regla de Chargaff: si una molécula de ADN (doble cadena) tiene 30 % de adenina, tendrá 30 % de timina y el 40 % restante se reparte igual entre C y G (20 % cada una).'),
   ], [
     T('En una molécula de ADN, el {a} % de las bases es adenina. ¿Qué porcentaje es guanina?', { a: '10,15,20,22,25,28,30,32,35,40' }, '(100-2*a)/2', { unit: '%', wrong: ['a', '100-a', '100-2*a'], explain: 'A = T = {a} % → C + G = {=100-2*a} % → G = {=(100-2*a)/2} %' }),
     T('Una proteína tiene {n} aminoácidos. ¿Cuántos nucleótidos tiene como mínimo el ARNm que la codifica (sin contar el codón de parada)?', { n: '50..300' }, '3*n', { wrong: ['n', '2*n', 'n/3'], explain: 'Cada aminoácido = 1 codón = 3 nucleótidos → 3·{n} = {=3*n}' }),
