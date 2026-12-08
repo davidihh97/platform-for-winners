@@ -72,6 +72,7 @@ export default function Payment({ student, order, refresh }) {
   const [img, setImg] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
+  const [accept, setAccept] = useState(false);
 
   useEffect(() => {
     api('/config').then(setCfg).catch(() => setCfg({ texts: {} }));
@@ -96,7 +97,7 @@ export default function Payment({ student, order, refresh }) {
   const T = cfg.texts || {};
   const amount = usd(order.amount);
   const vars = { banco: order.bank.name, monto: amount, codigo: order.code, nombre: student.name, cedula: student.cedula };
-  const waText = fill(T.payWhatsapp || 'Hola, soy {nombre} (cédula {cedula}). Te envío el comprobante de mi pago de {monto}. Código: {codigo}', vars);
+  const waText = fill(T.payWhatsapp || 'Hola, soy {nombre} (cédula {cedula}). Te envío el comprobante de mi pago de {monto}. Código: {codigo}', vars) + ' Acepto los términos y condiciones y que la compra es definitiva y no reembolsable.';
   const waLink = `https://wa.me/${cfg.wa}?text=${encodeURIComponent(waText)}`;
 
   const send = async (e) => {
@@ -104,7 +105,7 @@ export default function Payment({ student, order, refresh }) {
     setBusy(true);
     setMsg(null);
     try {
-      await api('/order/receipt', { method: 'POST', body: { reference: ref, image: img } });
+      await api('/order/receipt', { method: 'POST', body: { reference: ref, image: img, accept } });
       setMsg({ ok: true, t: 'Recibimos tu comprobante. Apenas verifiquemos el pago activamos tu acceso; esta pantalla se actualiza sola.' });
       setRef('');
       setImg('');
@@ -147,7 +148,18 @@ export default function Payment({ student, order, refresh }) {
               <span className="live">{order.status === 'review' ? T.payReview : T.payWaiting}</span>
             </div>
 
-            <a className="btn wa block" style={{ marginTop: 22 }} href={waLink} target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+            <div className="refund">
+              {T.refundNotice && <p>{T.refundNotice}</p>}
+              <label className="check">
+                <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+                <span>{T.payAccept || 'Entiendo que la compra es definitiva y no reembolsable, y acepto los términos y condiciones.'} <a href="/terminos" target="_blank" rel="noopener">Leer los términos</a></span>
+              </label>
+            </div>
+
+            <a className={'btn wa block' + (accept ? '' : ' off')} style={{ marginTop: 18 }} href={accept ? waLink : undefined} aria-disabled={!accept} target="_blank" rel="noopener"
+              onClick={(e) => { if (!accept) { e.preventDefault(); setMsg({ ok: false, t: 'Marca la casilla de aceptación antes de enviar tu comprobante.' }); } }}>
+              Enviar comprobante por WhatsApp
+            </a>
 
             <form onSubmit={send} style={{ marginTop: 28, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
               <h3>{order.receiptSent ? '¿Quieres enviar otro comprobante?' : 'O súbelo aquí'}</h3>
@@ -161,7 +173,7 @@ export default function Payment({ student, order, refresh }) {
                 <input type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setImg(await compress(f).catch(() => '')); }} />
               </label>
               {msg && <div className={'alert ' + (msg.ok ? 'ok' : 'bad')}>{msg.t}</div>}
-              <button className="btn o" style={{ marginTop: 18 }} disabled={busy || (!ref && !img)}>{busy ? 'Enviando…' : 'Enviar comprobante'}</button>
+              <button className="btn o" style={{ marginTop: 18 }} disabled={busy || !accept || (!ref && !img)}>{busy ? 'Enviando…' : 'Enviar comprobante'}</button>
             </form>
           </div>
         </div>

@@ -19,6 +19,9 @@ export async function ensureSeed(env) {
       return env.DB.prepare('INSERT OR IGNORE INTO pf_content (key, kind, title, draft, published, updated_at, updated_by, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(d.key, d.kind, d.title, v, v, now, 'sistema', now);
     });
+    // Campos nuevos del documento General (p. ej. los términos) se agregan si aún no existen.
+    const legal = JSON.stringify(generalDefaults.legal);
+    stmts.push(env.DB.prepare("UPDATE pf_content SET draft = json_set(draft, '$.legal', json(?1)), published = CASE WHEN published IS NULL THEN NULL ELSE json_set(published, '$.legal', json(?1)) END WHERE key = 'general' AND json_extract(draft, '$.legal') IS NULL").bind(legal));
     stmts.push(env.DB.prepare("INSERT INTO pf_content (key, kind, title, draft, published, updated_at, updated_by, published_at) VALUES ('meta:seed', 'meta', 'Datos iniciales', ?1, ?1, ?2, 'sistema', ?2) ON CONFLICT(key) DO UPDATE SET draft = ?1, published = ?1, updated_at = ?2").bind(String(SEED_VERSION), now));
     for (let i = 0; i < stmts.length; i += 40) await env.DB.batch(stmts.slice(i, i + 40));
     cache = { at: 0, data: null };

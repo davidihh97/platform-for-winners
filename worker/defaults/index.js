@@ -15,7 +15,7 @@ import utnEmp from './utn/emprendimiento.js';
 import { commonLessons, EXTRA_KEYWORDS, adjustUni } from './comun/index.js';
 
 // 1: UTN. 2: lecciones comunes (razonamientos, sociales, lengua, matemática, inglés, computación) y temarios de referencia.
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 
 const UTN_SUBJECTS = [
   ['mat', 'Matemática', utnMat],

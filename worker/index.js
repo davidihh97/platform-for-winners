@@ -35,6 +35,14 @@ export default {
 };
 
 // ---------------- sesión del estudiante ----------------
+// Términos vigentes con el precio y los días de acceso reemplazados.
+const legalOf = (g) => {
+  const L = g.legal || {};
+  const f = (t) => String(t || '').replace(/\{precio\}/g, '$' + Number(g.price).toFixed(2).replace('.', ',')).replace(/\{dias\}/g, String(g.accessDays));
+  return { version: String(L.version || ''), title: L.title || 'Términos y condiciones', intro: f(L.intro), sections: (L.sections || []).map((x) => ({ h: f(x.h), p: f(x.p) })) };
+};
+const termsPending = (s, g) => !!g.legal?.version && s.terms_version !== String(g.legal.version);
+
 const publicStudent = (s) => ({
   id: s.id,
   name: s.name,
@@ -68,7 +76,7 @@ async function openSession(env, request, studentId) {
 }
 
 async function meResponse(env, st, C, headers) {
-  const me = publicStudent(st);
+  const me = { ...publicStudent(st), termsPending: termsPending(st, C.general) };
   const order = me.active ? null : await publicOrder(env, await currentOrder(env, st.id, C.general), C.general);
   return json({ student: me, order }, 200, headers);
 }
@@ -87,6 +95,7 @@ async function api(request, env, url) {
     const g = C.general;
     return json({ wa: g.wa, price: g.price, accessDays: g.accessDays, texts: g.texts, universities: C.unis.length, topics: C.unis.reduce((a, u) => a + allTopics(u).length, 0) });
   }
+  if (p === '/api/legal' && m === 'GET') return json(legalOf(C.general));
   if (p === '/api/register' && m === 'POST') return register(request, env, C);
   if (p === '/api/login' && m === 'POST') return login(request, env, C);
   if (p === '/api/logout' && m === 'POST') {
@@ -99,6 +108,15 @@ async function api(request, env, url) {
   if (p === '/api/me') return st ? meResponse(env, st, C) : json({ student: null });
   need(st, 401, 'Tu sesión terminó. Si ingresaste en otro equipo, la sesión anterior se cierra.');
   const me = publicStudent(st);
+
+  // Aceptar la versión vigente de los términos (al registrarse o cuando se actualizan).
+  if (p === '/api/terms/accept' && m === 'POST') {
+    const b = await readBody(request);
+    need(b.accept === true && String(b.version) === String(C.general.legal?.version || ''), 400, 'Debes aceptar la versión vigente de los términos');
+    await env.DB.prepare('UPDATE pf_students SET terms_version = ?, terms_at = ? WHERE id = ?').bind(String(b.version), Date.now(), st.id).run();
+    return meResponse(env, { ...st, terms_version: String(b.version) }, C);
+  }
+  need(!termsPending(st, C.general), 428, 'Acepta los términos y condiciones actualizados para continuar.');
 
   if (p === '/api/order/receipt' && m === 'POST') return receipt(request, env, st, C);
   if (p === '/api/password' && m === 'POST') {
@@ -321,12 +339,12 @@ async function register(request, env, C) {
   need(validCedula(cedula), 400, 'Cédula no válida');
   need(/^09\d{8}$/.test(phone), 400, 'Celular no válido (10 dígitos, empieza con 09)');
   need(password.length >= 8, 400, 'La contraseña debe tener al menos 8 caracteres');
-  need(b.terms === true, 400, 'Debes aceptar los términos de uso');
+  need(b.terms === true, 400, 'Debes aceptar los términos y condiciones');
   const exists = await env.DB.prepare('SELECT id FROM pf_students WHERE email = ?').bind(email).first();
   need(!exists, 409, 'Ya existe una cuenta con ese correo. Ingresa con tu contraseña.');
   const row = await env.DB.prepare(
-    "INSERT INTO pf_students (name, email, cedula, phone, pass_hash, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending', ?) RETURNING *"
-  ).bind(name, email, cedula, phone, await hashPassword(password), Date.now()).first();
+    "INSERT INTO pf_students (name, email, cedula, phone, pass_hash, status, created_at, terms_version, terms_at) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?) RETURNING *"
+  ).bind(name, email, cedula, phone, await hashPassword(password), Date.now(), String(C.general.legal?.version || ''), Date.now()).first();
   return meResponse(env, row, C, { 'Set-Cookie': await openSession(env, request, row.id) });
 }
 
@@ -347,10 +365,11 @@ async function receipt(request, env, st, C) {
   const ref = String(b.reference || '').replace(/[^\w-]/g, '').slice(0, 30);
   const img = String(b.image || '');
   need(ref.length >= 4 || img, 400, 'Escribe el número de comprobante o sube la foto');
+  need(b.accept === true, 400, 'Debes aceptar que la compra es definitiva y no reembolsable');
   need(!img || (/^data:image\/(jpeg|png|webp);base64,/.test(img) && img.length < 1_500_000), 400, 'La foto debe ser JPG o PNG de menos de 1 MB');
   need(!(await limited(env, `pf-rc:${st.id}`, 10, 3600)), 429, 'Ya enviaste varios comprobantes. Espera a que lo revisemos.');
   const o = await currentOrder(env, st.id, C.general);
-  await env.DB.prepare("UPDATE pf_orders SET status = 'review', receipt_ref = ?, receipt_img = COALESCE(?, receipt_img), receipt_at = ? WHERE id = ?")
-    .bind(ref || null, img || null, Date.now(), o.id).run();
+  await env.DB.prepare("UPDATE pf_orders SET status = 'review', receipt_ref = ?, receipt_img = COALESCE(?, receipt_img), receipt_at = ?, terms_version = ?, terms_at = ? WHERE id = ?")
+    .bind(ref || null, img || null, Date.now(), String(C.general.legal?.version || ''), Date.now(), o.id).run();
   return json({ ok: true });
 }

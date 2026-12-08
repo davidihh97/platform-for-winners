@@ -9,6 +9,7 @@ import University from './pages/University.jsx';
 import Topic from './pages/Topic.jsx';
 import Simulator from './pages/Simulator.jsx';
 import Account from './pages/Account.jsx';
+import Legal from './pages/Legal.jsx';
 
 export default function App() {
   const path = usePath();
@@ -50,10 +51,31 @@ export default function App() {
     navigate('/ingresar', { replace: true });
   };
 
+  // Términos y condiciones: siempre visibles, con o sin sesión.
+  if (path === '/terminos') {
+    const back = <nav className="crumbs"><a {...linkProps(student ? '/' : '/ingresar')}>← Volver</a></nav>;
+    return student ? (
+      <Shell student={student} logout={logout} path={path} limited={!student.active || student.termsPending}><Legal back={back} /></Shell>
+    ) : <Legal back={back} />;
+  }
+
   if (!student) {
     const mode = path.startsWith('/registro') ? 'register' : 'login';
     if (!['/ingresar', '/registro'].includes(path)) history.replaceState({}, '', mode === 'register' ? '/registro' : '/ingresar');
     return <Auth mode={mode} onAuth={onAuth} notice={state.notice} />;
+  }
+
+  // Términos actualizados: se aceptan de nuevo antes de seguir.
+  if (student.termsPending) {
+    const accept = async (version) => {
+      const r = await api('/terms/accept', { method: 'POST', body: { accept: true, version } });
+      setState((s) => ({ ...s, student: r.student, order: r.order }));
+    };
+    return (
+      <Shell student={student} logout={logout} path={path} limited>
+        <Legal onAccept={accept} notice="Actualizamos nuestros términos y condiciones. Léelos y acéptalos para seguir usando la plataforma." />
+      </Shell>
+    );
   }
 
   if (!student.active) {
@@ -108,6 +130,12 @@ function Shell({ student, logout, path, limited, children }) {
         </div>
       </header>
       <main>{children}</main>
+      <footer className="foot">
+        <div className="wrap">
+          <span>© For Winners Centro de Tutorías</span>
+          <a {...linkProps('/terminos')}>Términos y condiciones</a>
+        </div>
+      </footer>
     </>
   );
 }

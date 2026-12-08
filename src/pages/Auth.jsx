@@ -144,8 +144,9 @@ function Register({ onAuth, T }) {
       <Password value={f.password} onChange={(v) => setF({ ...f, password: v })} autoComplete="new-password" hint="Al menos 8 caracteres." />
       <label className="check">
         <input type="checkbox" checked={f.terms} onChange={set('terms')} required />
-        <span>{T.terms}</span>
+        <span>{T.terms} <a href="/terminos" target="_blank" rel="noopener">Leer los términos</a></span>
       </label>
+      {T.refundNotice && <p className="small mute" style={{ marginTop: 8 }}>{T.refundNotice}</p>}
       {err && <div className="alert bad" role="alert">{err}</div>}
       <button className="btn block" style={{ marginTop: 24 }} disabled={busy}>{busy ? 'Creando cuenta…' : 'Crear cuenta y pagar'}</button>
     </form>
