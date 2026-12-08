@@ -1,14 +1,14 @@
 # Plataforma For Winners · platform.forwinnersec.com
 
-Plataforma de estudio para estudiantes que pagan el curso. Con **un solo pago** acceden a los cursos de admisión de **todas las universidades** (34 instituciones, 1.282 temas del temario oficial): tema por tema, con teoría, ejercicios y simuladores que se pueden repetir sin límite.
+Plataforma de estudio para estudiantes que pagan el curso. Con **un solo pago** acceden a los cursos de admisión de **todas las universidades** (34 instituciones; la UTN con contenido completo): tema por tema, con teoría, ejercicios y simuladores que se pueden repetir sin límite.
 
 Mismo diseño que forwinnersec.com (tinta azul marino, Inter, líneas finas, modo oscuro automático) y la misma infraestructura: **Cloudflare Workers + D1**, sin servicios extra.
 
 ```
-platform.forwinnersec.com  (este repositorio: Worker + app React)
-        │  tablas pf_*                      ▲ correo del banco (Email Routing → Worker)
-        ▼                                   │
-   Base D1 "for-winners-db"  ◄── la misma que forwinnersec.com y admin.forwinnersec.com
+platform.forwinnersec.com  (este repositorio: Worker + app React)          admin.forwinnersec.com
+        │  lee pf_content publicado, escribe pf_students/pf_orders           │ Plataforma → Pagos / Editor
+        ▼                                                                    ▼
+   Base D1 "for-winners-db"  ◄────────── la misma para la web, el panel y la plataforma
 ```
 
 ## Pantallas
@@ -16,28 +16,32 @@ platform.forwinnersec.com  (este repositorio: Worker + app React)
 | Ruta | Qué hace |
 |---|---|
 | `/ingresar`, `/registro` | Ingreso y creación de cuenta (nombre, correo, cédula validada, celular 09…, contraseña). |
-| `/pago` | Datos para transferir: **monto único** (ej. $60,16) y **código** para el concepto (ej. FWKHYVU). Se actualiza sola y entra al curso apenas se acredita el pago. Opción «Ya transferí» con número y foto del comprobante. |
-| `/` | Listado de universidades con buscador y filtros (razonamiento, conocimientos, Medicina, mis cursos) y progreso. |
-| `/u/<universidad>` | Datos del examen, qué evalúa por facultad y el temario por materia → unidad → tema. |
+| `/pago` | «Activa tu acceso»: monto ($50), datos bancarios y **código** para el concepto (ej. FWKHYVU). Botón **Enviar comprobante por WhatsApp** (mensaje con nombre, cédula, monto y código) o subir la foto/número aquí. Se actualiza sola y entra al curso cuando el equipo activa el acceso. |
+| `/` | Listado de universidades (primero las que tienen más lecciones) con buscador, filtros y progreso. |
+| `/u/<universidad>` | Datos del examen, **selector de facultad** (filtra materias y simulador) y temario por materia → unidad → tema. |
 | `/u/<universidad>/<tema>` | Teoría + ejercicios con datos al azar (se corrigen en el servidor). |
-| `/u/<universidad>/simulador` | Simulador cronometrado de 20 preguntas con los temas de esa universidad. |
+| `/u/<universidad>/simulador` | Simulador cronometrado de 20, 40 o 60 preguntas con las materias de la facultad elegida. |
 | `/cuenta` | Datos, vigencia del acceso y cambio de contraseña. |
-| `/revision` | **Equipo**: pagos y correos del banco; activar o rechazar a mano. Se ingresa con el usuario del panel admin (permiso «Pagos»). |
 
-## Pago por transferencia con activación automática
+## Pago por transferencia con verificación manual
 
-En Ecuador casi todos pagan por transferencia, así que la plataforma **lee los correos de notificación del banco**:
+1. Al registrarse, el estudiante recibe una orden de **$50** (precio editable) con un **código** (`FW` + 5 caracteres) para el concepto.
+2. Transfiere y envía el comprobante **por WhatsApp** o lo sube en la pantalla de pago (la orden pasa a «revisar»).
+3. En **admin.forwinnersec.com → Plataforma → Pagos** aparece la notificación (contador en el menú y aviso del navegador). Se compara con el estado de cuenta (o el correo del banco que llega a pagos@forwinnersec.com → Gmail) y se pulsa **Activar**: el acceso queda activo por `accessDays` días. **Rechazar** pide un motivo que el estudiante ve en su pantalla.
 
-1. Al registrarse, el estudiante recibe una orden con un **monto único** (precio + 1 a 99 centavos al azar, distinto para cada orden abierta) y un **código** (`FW` + 5 caracteres).
-2. Transfiere ese monto y escribe el código en el concepto.
-3. El banco envía su correo de «Has recibido una transferencia» a **pagos@forwinnersec.com**. Cloudflare Email Routing se lo entrega a este Worker (`email()` en `worker/index.js`).
-4. El Worker comprueba que el correo sea **auténtico**: remitente de un banco permitido (`BANK_SENDER_DOMAINS`) **y firma DKIM válida de ese banco**. Así nadie puede activar una cuenta enviando un correo falso.
-5. Lee monto, código y número de comprobante (`worker/payments.js`) y busca la orden: primero por **código**; si no está, por **monto exacto** (solo si una única orden abierta tiene ese monto). Si coincide → **la cuenta se activa al instante**.
-6. Lo que no se pudo emparejar (pagó otro valor, sin código, banco que escribe distinto) queda en `/revision` junto al comprobante que subió el estudiante, para activarlo con un clic.
+## Editor (admin.forwinnersec.com → Plataforma → Editor)
 
-Protecciones: un mismo comprobante del banco no activa dos cuentas; un pago menor al pedido no se activa solo; se ignoran las transferencias **enviadas**; el mensaje repetido se descarta.
+Todo el contenido vive en la tabla `pf_content` como documentos JSON con **borrador** y **publicado**; la plataforma solo muestra lo publicado (se actualiza en ≤ 30 s). Cada publicación queda en `pf_content_history`.
 
-> **Importante:** el formato de cada banco cambia. Las expresiones de `worker/payments.js` cubren los textos habituales («Has recibido una transferencia», «Monto: USD 60,37», «Concepto», «Comprobante»), pero hay que **probar con un correo real de tu banco** y ajustarlas si hace falta (ver «Probar con un correo real»). Las pruebas están en `test/payments.test.js` (`npm test`).
+- `general`: precio, días de acceso, WhatsApp, **banco** (nombre, tipo, número, titular, RUC) y todos los textos de ingreso, registro, pago y listado.
+- `uni:<id>`: datos del examen, facultades (materias que evalúa cada una), temario materia → unidad → tema (cada tema puede apuntar a una lección) y si se muestra.
+- `lesson:<id>`: título, materia, palabras clave (para usarla en temas de otras universidades), teoría en bloques (`h`, `p`, `ex`, `tip`, `list`, `formula`) y ejercicios.
+
+Ejercicios (`worker/engine.js`, copiado igual en el panel para la vista previa):
+- **fija**: pregunta y opciones; la primera es la correcta (se barajan al mostrar).
+- **plantilla**: datos al azar. `vars` (`'1..9'`, `'0.5..3:0.5'`, `'2,3,5'`, `'=a*b'`), `answer` (expresión), `wrong` (distractores), `where` (condición), `decimals`, `unit`. En el texto: `{a}`, `{=a*b}`, `{+b}` (con signo), `{*a}` (coeficiente), `{(b)}` (paréntesis si es negativo).
+
+Contenido inicial (`worker/defaults/`): se carga solo la primera vez (nunca pisa lo editado). **UTN** completa: 8 materias (Matemática, Física, Química, Biología, Anatomía, Lenguaje, Estadística, Emprendimiento), 46 lecciones y ~390 ejercicios, con sus 4 grupos de facultades. Las lecciones también aparecen en temas parecidos de otras universidades por palabras clave.
 
 ## Protección del contenido (capturas y grabación)
 
@@ -51,12 +55,6 @@ Ningún sitio web puede impedir al 100 % una captura o grabación de pantalla. N
 
 Cuando se agreguen **clases en video**, se pueden servir con DRM (Widevine/FairPlay, por ejemplo con un servicio de video con DRM) para que la grabación salga en negro, igual que Netflix.
 
-## Contenido de los cursos
-
-- **Temarios**: `worker/data/catalog.json`, generado del repositorio `for-winners-website` (`public/js/cronogramas.js` y `public/data/temarios.json`) con `npm run catalog`. Cada universidad: datos del examen, facultades y temario por materia/unidad/tema.
-- **Lecciones**: `worker/lessons.js`. Cada lección es un concepto (ej. «Ecuaciones de primer grado») con teoría y un generador de ejercicios con datos al azar. Se reconoce en el temario de **todas** las universidades por su `match`, así una lección sirve para muchas. Hoy hay 5 de ejemplo (ecuaciones, sistemas 2×2, porcentajes, sucesiones, regla de tres); los temas sin lección muestran «Próximamente».
-- Para agregar contenido: añade una lección en `worker/lessons.js` (teoría en bloques `{ h }`, `{ p }`, `{ ex }`, `{ tip }` y una función `gen()` que devuelve `{ q, options, answer, explain }`).
-
 ## Puesta en marcha (una sola vez)
 
 ```bash
@@ -65,18 +63,7 @@ npx wrangler d1 migrations apply for-winners-db --remote   # crea las tablas pf_
 npm run deploy                                              # compila y publica en platform.forwinnersec.com
 ```
 
-1. **Datos de pago** en `wrangler.jsonc` → `vars`: `COURSE_PRICE`, `ACCESS_DAYS`, `BANK_NAME`, `BANK_ACCOUNT_TYPE`, `BANK_ACCOUNT`, `BANK_HOLDER`, `BANK_HOLDER_ID` (ahora tienen valores de ejemplo).
-2. **Subdominio**: `routes` ya apunta a `platform.forwinnersec.com` como dominio propio; Cloudflare crea el DNS y el certificado al publicar.
-3. **Correo del banco**:
-   - Cloudflare → forwinnersec.com → **Email** → Email Routing → activar (agrega los registros MX).
-   - Routing rules → *Custom address* `pagos@forwinnersec.com` → acción **Send to a Worker** → `platform-for-winners`.
-   - En la banca en línea de la cuenta que recibe los pagos, pon **pagos@forwinnersec.com** como correo de notificaciones (lo mejor: así el correo llega con la firma DKIM original del banco). Si el banco no permite cambiarlo, reenvía esos correos desde tu Gmail a esa dirección con un filtro.
-   - Opcional: `FORWARD_TO` (variable) para recibir también una copia en tu correo (debe estar verificado en Email Routing).
-4. **Remitentes**: revisa `BANK_SENDER_DOMAINS` (dominios de los correos de tu banco).
-5. **Revisión**: entra a `platform.forwinnersec.com/revision` con tu usuario del panel admin.
-
-### Probar con un correo real
-Haz una transferencia de prueba a la cuenta y abre `/revision` → «Correos del banco»: verás si se leyó el monto, el código y el comprobante, y por qué se ignoró si fue así (por ejemplo `sin firma DKIM válida del banco`). Con ese texto se ajustan las expresiones de `worker/payments.js` y se agrega un caso a `test/payments.test.js`.
+Orden: primero `npm run db:migrate` y publicar esta plataforma; después publicar el panel admin. Luego, en el panel: **Plataforma → Editor → General** pon el número de cuenta y los datos reales del banco y **Publicar**. El subdominio ya está en `routes` (Cloudflare crea DNS y certificado al publicar).
 
 ## Desarrollo
 
@@ -84,12 +71,8 @@ Haz una transferencia de prueba a la cuenta y abre `/revision` → «Correos del
 npm run db:migrate:local
 npx vite build && npx wrangler dev --port 8789   # app + API en http://localhost:8789
 ```
-`.dev.vars` con `REQUIRE_DKIM="false"` permite simular correos del banco en local:
-
-```bash
-curl -X POST "http://localhost:8789/cdn-cgi/handler/email?from=notificaciones@pichincha.com&to=pagos@forwinnersec.com" --data-binary @correo.eml
-```
+`npm test` prueba el motor de ejercicios y todos los ejercicios iniciales.
 
 ## Base de datos (tablas pf_*)
 
-`pf_students`, `pf_sessions`, `pf_orders`, `pf_bank_emails`, `pf_attempts`, `pf_pending_answers`, `pf_admin_sessions` (`migrations/0001_platform.sql`). Las migraciones de este repositorio se anotan en su propia tabla (`platform_migrations`) para no mezclarse con las de la web.
+`pf_students`, `pf_sessions`, `pf_orders`, `pf_attempts`, `pf_pending_answers` (`0001`), `pf_content`, `pf_content_history` (`0002`). `pf_bank_emails` queda de la versión con lectura automática de correos. Las migraciones de este repositorio se anotan en su propia tabla (`platform_migrations`) para no mezclarse con las de la web.

@@ -107,6 +107,8 @@ b, strong { font-weight: 600; }
 .btn.o:hover { border-color: var(--ink); }
 .btn.sm { min-height: 38px; padding: 0 16px; font-size: 14px; }
 .btn.block { width: 100%; }
+.btn.wa { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+.btn.wa:hover { background: #18804a; border-color: #18804a; }
 .btn[disabled] { opacity: .4; cursor: not-allowed; }
 .linkbtn { background: none; border: 0; font: inherit; font-size: 15px; color: var(--ink); cursor: pointer; padding: 6px 2px; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
 .linkbtn:hover { text-decoration-color: var(--ink); }
@@ -224,6 +226,11 @@ a.card:hover { border-color: var(--ink); }
 .theory .ex { margin-top: 14px; padding: 16px 18px; border-left: 2px solid var(--ink); background: var(--wash); border-radius: 0 12px 12px 0; font-variant-numeric: tabular-nums; }
 .theory .tip { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--gold); border-radius: 12px; font-size: 15.5px; }
 .theory .tip b { color: var(--gold-text); }
+.theory ul { margin: 14px 0 0; padding-left: 22px; color: var(--ink-2); }
+.theory li { margin-top: 6px; }
+.theory .formula { margin-top: 14px; padding: 14px 18px; border: 1px solid var(--line-2); border-radius: 12px; text-align: center; font: 500 17px/1.5 var(--font-body); font-variant-numeric: tabular-nums; white-space: pre-wrap; }
+.theory .ex { white-space: pre-wrap; }
+.fac-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 
 .q { padding: 24px 0; border-bottom: 1px solid var(--line); }
 .q .qn { font-size: 13px; color: var(--mute); font-weight: 500; }

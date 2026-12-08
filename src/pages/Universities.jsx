@@ -17,8 +17,10 @@ export default function Universities() {
   const [err, setErr] = useState('');
   const [q, setQ] = useState('');
   const [f, setF] = useState('todas');
+  const [T, setT] = useState({});
   useEffect(() => {
     api('/universities').then(setList).catch((e) => setErr(e.message));
+    api('/config').then((c) => setT(c.texts || {})).catch(() => {});
   }, []);
 
   const shown = useMemo(() => {
@@ -38,8 +40,8 @@ export default function Universities() {
     <div className="page">
       <div className="wrap">
         <span className="label">Tu curso</span>
-        <h1>Elige tu universidad</h1>
-        <p className="lead">Cada curso sigue el temario oficial del examen de admisión. Puedes preparar varias universidades a la vez: tu pago incluye todas.</p>
+        <h1>{T.unisTitle || 'Elige tu universidad'}</h1>
+        <p className="lead">{T.unisLead}</p>
         <div className="tools">
           <input className="input" type="search" placeholder="Buscar por nombre, sigla o ciudad" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar universidad" />
           {FILTERS.map(([k, t]) => (

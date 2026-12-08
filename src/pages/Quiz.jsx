@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
 
-export default function Quiz({ university, topic, mode = 'ejercicio', count, onDone }) {
+export default function Quiz({ university, topic, mode = 'ejercicio', count, faculty, onDone }) {
   const [qs, setQs] = useState(null);
   const [minutes, setMinutes] = useState(null);
   const [sel, setSel] = useState({});
@@ -19,7 +19,7 @@ export default function Quiz({ university, topic, mode = 'ejercicio', count, onD
     setErr('');
     sent.current = false;
     try {
-      const r = await api('/practice', { method: 'POST', body: { university, topic, mode, count } });
+      const r = await api('/practice', { method: 'POST', body: { university, topic, mode, count, faculty } });
       setQs(r.questions);
       if (r.minutes) {
         setMinutes(r.minutes);
@@ -32,7 +32,7 @@ export default function Quiz({ university, topic, mode = 'ejercicio', count, onD
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [university, topic, mode]);
+  }, [university, topic, mode, faculty]);
 
   const check = async () => {
     if (sent.current || !qs) return;

@@ -6,7 +6,8 @@ import { navigate } from '../lib/router.js';
 const SIGLAS = ['UCE', 'EPN', 'ESPE', 'ESPOL', 'UTN', 'Yachay', 'UPEC', 'UCuenca', 'UG', 'UTA', 'ESPOCH', 'UNACH', 'ULEAM', 'UNL', '+20'];
 
 export default function Auth({ mode, onAuth, notice }) {
-  const [cfg, setCfg] = useState({ price: 60, accessDays: 365, wa: '593999769785' });
+  const [cfg, setCfg] = useState({ price: 50, accessDays: 365, wa: '593999769785', texts: {} });
+  const T = cfg.texts || {};
   useEffect(() => {
     api('/config').then(setCfg).catch(() => {});
   }, []);
@@ -20,21 +21,19 @@ export default function Auth({ mode, onAuth, notice }) {
           <img src="/img/fw-logo.svg" alt="For Winners" className="logo-dark" width="184" height="30" />
         </a>
         <div>
-          <span className="label" style={{ color: 'var(--band-mute)' }}>Plataforma de admisión</span>
+          <span className="label" style={{ color: 'var(--band-mute)' }}>{T.authEyebrow || 'Plataforma de admisión'}</span>
           <h1>
-            Todas las universidades.<br />
-            <em>Un solo pago.</em>
+            {T.authTitle || 'Todas las universidades.'}<br />
+            <em>{T.authHighlight || 'Un solo pago.'}</em>
           </h1>
-          <p className="lead">Estudia el temario oficial de cada universidad tema por tema: teoría, ejercicios y simuladores que puedes repetir las veces que quieras.</p>
+          <p className="lead">{T.authLead}</p>
         </div>
         <div>
           <div className="ticker hide-sm" style={{ marginBottom: 28 }}>
             {SIGLAS.map((s) => <span key={s}>{s}</span>)}
           </div>
           <div className="facts">
-            <div><b>34</b><span>universidades e institutos</span></div>
-            <div><b>1.200+</b><span>temas del temario oficial</span></div>
-            <div><b>${cfg.price}</b><span>pago único · {Math.round(cfg.accessDays / 30)} meses</span></div>
+            {(T.facts || []).slice(0, 3).map((f, i) => <div key={i}><b>{f.value}</b><span>{f.label}</span></div>)}
           </div>
         </div>
       </aside>
@@ -46,7 +45,7 @@ export default function Auth({ mode, onAuth, notice }) {
             <button role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'on' : ''} onClick={() => go('register')}>Crear cuenta</button>
           </div>
           {notice && mode === 'login' && <div className="alert" style={{ marginTop: 0, marginBottom: 18 }}>{notice}</div>}
-          {mode === 'login' ? <Login onAuth={onAuth} wa={cfg.wa} /> : <Register onAuth={onAuth} price={cfg.price} />}
+          {mode === 'login' ? <Login onAuth={onAuth} wa={cfg.wa} T={T} /> : <Register onAuth={onAuth} T={T} />}
         </div>
       </section>
     </div>
@@ -67,7 +66,7 @@ function Password({ value, onChange, autoComplete, label = 'Contraseña', hint }
   );
 }
 
-function Login({ onAuth, wa }) {
+function Login({ onAuth, wa, T }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -86,8 +85,8 @@ function Login({ onAuth, wa }) {
   const help = `https://wa.me/${wa}?text=${encodeURIComponent('Hola, olvidé mi contraseña de la plataforma For Winners. Mi correo es: ')}`;
   return (
     <form onSubmit={submit} noValidate={false}>
-      <h2>Bienvenido de vuelta</h2>
-      <p className="mute" style={{ marginTop: 10 }}>Ingresa con el correo y la contraseña de tu cuenta.</p>
+      <h2>{T.loginTitle || 'Bienvenido de vuelta'}</h2>
+      <p className="mute" style={{ marginTop: 10 }}>{T.loginLead}</p>
       <label className="field">
         <span>Correo</span>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required autoFocus />
@@ -104,7 +103,7 @@ function Login({ onAuth, wa }) {
   );
 }
 
-function Register({ onAuth, price }) {
+function Register({ onAuth, T }) {
   const [f, setF] = useState({ name: '', email: '', cedula: '', phone: '', password: '', terms: false });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -122,8 +121,8 @@ function Register({ onAuth, price }) {
   };
   return (
     <form onSubmit={submit}>
-      <h2>Crea tu cuenta</h2>
-      <p className="mute" style={{ marginTop: 10 }}>Después pagas ${price} por transferencia y tu acceso se activa solo, apenas llega el pago.</p>
+      <h2>{T.registerTitle || 'Crea tu cuenta'}</h2>
+      <p className="mute" style={{ marginTop: 10 }}>{T.registerLead}</p>
       <label className="field">
         <span>Nombre y apellido</span>
         <input value={f.name} onChange={set('name')} autoComplete="name" required autoFocus />
@@ -145,7 +144,7 @@ function Register({ onAuth, price }) {
       <Password value={f.password} onChange={(v) => setF({ ...f, password: v })} autoComplete="new-password" hint="Al menos 8 caracteres." />
       <label className="check">
         <input type="checkbox" checked={f.terms} onChange={set('terms')} required />
-        <span>Acepto que la cuenta es personal (una sesión a la vez) y que el contenido lleva mi nombre y cédula como marca de agua. Compartirlo o grabarlo suspende el acceso.</span>
+        <span>{T.terms}</span>
       </label>
       {err && <div className="alert bad" role="alert">{err}</div>}
       <button className="btn block" style={{ marginTop: 24 }} disabled={busy}>{busy ? 'Creando cuenta…' : 'Crear cuenta y pagar'}</button>

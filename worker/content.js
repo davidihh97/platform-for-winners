@@ -1,0 +1,68 @@
+// Contenido de la plataforma guardado en D1 (tabla pf_content) y editado desde el panel admin.
+// La plataforma solo usa la versión PUBLICADA. Se guarda en memoria 30 s para no leer la base en cada visita.
+import { buildDefaults, SEED_VERSION } from './defaults/index.js';
+import generalDefaults from './defaults/general.js';
+
+const TTL = 30_000;
+let cache = { at: 0, data: null };
+let seeded = false;
+
+// Carga los datos iniciales que falten (nunca pisa lo editado).
+export async function ensureSeed(env) {
+  if (seeded) return;
+  const row = await env.DB.prepare("SELECT published FROM pf_content WHERE key = 'meta:seed'").first();
+  if (!row || Number(row.published) < SEED_VERSION) {
+    const now = Date.now();
+    const docs = buildDefaults();
+    const stmts = docs.map((d) => {
+      const v = JSON.stringify(d.value);
+      return env.DB.prepare('INSERT OR IGNORE INTO pf_content (key, kind, title, draft, published, updated_at, updated_by, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(d.key, d.kind, d.title, v, v, now, 'sistema', now);
+    });
+    stmts.push(env.DB.prepare("INSERT INTO pf_content (key, kind, title, draft, published, updated_at, updated_by, published_at) VALUES ('meta:seed', 'meta', 'Datos iniciales', ?1, ?1, ?2, 'sistema', ?2) ON CONFLICT(key) DO UPDATE SET draft = ?1, published = ?1, updated_at = ?2").bind(String(SEED_VERSION), now));
+    for (let i = 0; i < stmts.length; i += 40) await env.DB.batch(stmts.slice(i, i + 40));
+    cache = { at: 0, data: null };
+  }
+  seeded = true;
+}
+
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+
+export async function getContent(env) {
+  if (cache.data && Date.now() - cache.at < TTL) return cache.data;
+  await ensureSeed(env);
+  const { results } = await env.DB.prepare("SELECT key, kind, published FROM pf_content WHERE kind IN ('general','uni','lesson') AND published IS NOT NULL").all();
+  let general = generalDefaults;
+  const unis = [];
+  const lessons = {};
+  for (const r of results) {
+    let v;
+    try {
+      v = JSON.parse(r.published);
+    } catch {
+      continue;
+    }
+    if (r.kind === 'general') general = { ...generalDefaults, ...v, bank: { ...generalDefaults.bank, ...(v.bank || {}) }, texts: { ...generalDefaults.texts, ...(v.texts || {}) } };
+    else if (r.kind === 'uni' && v && v.id && v.visible !== false) unis.push(v);
+    else if (r.kind === 'lesson' && v && v.id) lessons[v.id] = v;
+  }
+  unis.sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
+  const keywordList = Object.values(lessons).flatMap((l) => (l.keywords || []).map((k) => [norm(k), l.id])).filter(([k]) => k).sort((a, b) => b[0].length - a[0].length);
+  const data = {
+    general,
+    unis,
+    unisById: Object.fromEntries(unis.map((u) => [u.id, u])),
+    lessons,
+    // Lección de un tema: la asignada en el temario o, si no hay, la que coincide por palabra clave.
+    lessonFor(topic) {
+      if (topic.lesson) return lessons[topic.lesson] || null;
+      const n = norm(topic.name);
+      const hit = keywordList.find(([k]) => n.includes(k));
+      return hit ? lessons[hit[1]] : null;
+    },
+  };
+  cache = { at: Date.now(), data };
+  return data;
+}
+
+export const allTopics = (u) => (u.subjects || []).flatMap((s) => (s.units || []).flatMap((x) => (x.topics || []).map((t) => ({ ...t, subject: s.name }))));

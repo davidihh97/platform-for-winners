@@ -34,9 +34,7 @@ export default function Topic({ uni, topic }) {
             </div>
             {tab === 'teoria' ? (
               <div className="theory">
-                {L.theory.map((b, i) =>
-                  b.h ? <h3 key={i}>{b.h}</h3> : b.ex ? <div key={i} className="ex">{b.ex}</div> : b.tip ? <div key={i} className="tip"><b>Tip · </b>{b.tip}</div> : <p key={i}>{b.p}</p>
-                )}
+                {L.theory.map((b, i) => <Block key={i} b={b} />)}
                 <button className="btn" style={{ marginTop: 32 }} onClick={() => setTab('ejercicios')}>Practicar este tema</button>
               </div>
             ) : (
@@ -47,4 +45,17 @@ export default function Topic({ uni, topic }) {
       </div>
     </div>
   );
+}
+
+// Bloques de teoría que se editan en el panel: h (subtítulo), p (párrafo), ex (ejemplo), tip, list (un ítem por línea) y formula.
+function Block({ b }) {
+  const text = b.text ?? b[b.t] ?? '';
+  switch (b.t) {
+    case 'h': return <h3>{text}</h3>;
+    case 'ex': return <div className="ex">{text}</div>;
+    case 'tip': return <div className="tip"><b>Tip · </b>{text}</div>;
+    case 'formula': return <div className="formula">{text}</div>;
+    case 'list': return <ul>{String(text).split('\n').filter((x) => x.trim()).map((x, i) => <li key={i}>{x}</li>)}</ul>;
+    default: return <p>{text}</p>;
+  }
 }

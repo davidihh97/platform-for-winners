@@ -9,7 +9,6 @@ import University from './pages/University.jsx';
 import Topic from './pages/Topic.jsx';
 import Simulator from './pages/Simulator.jsx';
 import Account from './pages/Account.jsx';
-import Review from './pages/Review.jsx';
 
 export default function App() {
   const path = usePath();
@@ -38,7 +37,6 @@ export default function App() {
     return () => window.removeEventListener('fw:auth', on);
   }, []);
 
-  if (path.startsWith('/revision')) return <Review />;
   if (state.loading) return <div className="spin" aria-label="Cargando" />;
 
   const { student } = state;

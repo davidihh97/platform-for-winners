@@ -1,0 +1,67 @@
+// Pruebas del motor de ejercicios y del contenido inicial (npm test).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { evaluate, fmt, interpolate, makeQuestion, checkExercise } from '../worker/engine.js';
+import general from '../worker/defaults/general.js';
+import { utnLessonsForTest } from './helpers.js';
+
+test('evaluador: operaciones, funciones y precedencia', () => {
+  assert.equal(evaluate('2 + 3 * 4'), 14);
+  assert.equal(evaluate('2^3^2'), 512);
+  assert.equal(evaluate('-2^2'), -4);
+  assert.equal(evaluate('sqrt(16) + abs(-3)'), 7);
+  assert.equal(evaluate('a*b - c', { a: 2, b: 5, c: 1 }), 9);
+  assert.equal(evaluate('comb(5,2) + fact(3) + gcd(12,18)'), 22);
+  assert.equal(Math.round(evaluate('sin(30)') * 1000) / 1000, 0.5);
+  assert.throws(() => evaluate('alert(1)'));
+  assert.throws(() => evaluate('constructor'));
+});
+
+test('formato e interpolación', () => {
+  assert.equal(fmt(2.5), '2,5');
+  assert.equal(fmt(3), '3');
+  assert.equal(interpolate('{a}x {+b} = {=a+b}', { a: 2, b: -3 }), '2x − 3 = -1');
+  assert.equal(interpolate('{*a}x', { a: 1 }), 'x');
+  assert.equal(interpolate('{(b)}', { b: -4 }).startsWith('('), true);
+});
+
+test('plantilla: respuesta correcta entre las opciones', () => {
+  const ex = { type: 'plantilla', q: '¿Cuánto es {a} + {b}?', vars: { a: '1..9', b: '1..9' }, answer: 'a+b' };
+  for (let i = 0; i < 50; i++) {
+    const q = makeQuestion(ex);
+    assert.ok(q.options.includes(q.answer));
+    assert.equal(new Set(q.options).size, q.options.length);
+    const [, a, b] = q.q.match(/(\d) \+ (\d)/);
+    assert.equal(q.answer, String(+a + +b));
+  }
+});
+
+test('fija: la primera opción es la correcta', () => {
+  const q = makeQuestion({ type: 'fija', q: '¿Capital del Ecuador?', options: ['Quito', 'Guayaquil', 'Cuenca'] });
+  assert.equal(q.answer, 'Quito');
+  assert.equal(q.options.length, 3);
+});
+
+test('errores se reportan para el editor', () => {
+  assert.ok(checkExercise({ type: 'fija', q: 'x', options: ['a'] }));
+  assert.ok(checkExercise({ type: 'plantilla', q: 'x', vars: { a: '1..3' }, answer: 'a', where: 'a > 10' }));
+});
+
+test('contenido inicial: todos los ejercicios de la UTN funcionan', async () => {
+  const lessons = await utnLessonsForTest();
+  assert.ok(lessons.length >= 40);
+  const bad = [];
+  for (const l of lessons) {
+    assert.ok(l.theory.length, `${l.id} sin teoría`);
+    l.exercises.forEach((ex, i) => {
+      const err = checkExercise(ex);
+      if (err) bad.push(`${l.id}#${i}: ${err}`);
+    });
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('textos generales: precio de $50', () => {
+  assert.equal(general.price, 50);
+  assert.ok(general.texts.payWhatsapp.includes('{codigo}'));
+});

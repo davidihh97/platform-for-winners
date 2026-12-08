@@ -21,27 +21,12 @@
       "migrations_table": "platform_migrations"
     }
   ],
+  // Precio, banco, textos, universidades y lecciones se editan en admin.forwinnersec.com → Plataforma → Editor
+  // (tabla pf_content). Aquí solo queda lo técnico.
   "vars": {
-    // Precio del curso en dólares (un solo pago). Al monto se le suman centavos al azar para identificar cada pago.
-    "COURSE_PRICE": "60",
-    // Días de acceso después del pago.
-    "ACCESS_DAYS": "365",
-    // Horas que dura una orden de pago sin pagar (después se genera otra con otro monto).
-    "ORDER_HOURS": "72",
-    // Cuenta donde los estudiantes transfieren (se muestra en la pantalla de pago).
-    "BANK_NAME": "Banco Pichincha",
-    "BANK_ACCOUNT_TYPE": "Ahorros",
-    "BANK_ACCOUNT": "0000000000",
-    "BANK_HOLDER": "For Winners",
-    "BANK_HOLDER_ID": "0000000000001",
-    // Remitentes de los correos de notificación del banco (dominios separados por coma).
-    "BANK_SENDER_DOMAINS": "pichincha.com,bancoguayaquil.com,produbanco.com,bancointernacional.com.ec,bolivariano.com,bancodelpacifico.com",
-    // Exigir firma DKIM válida del banco en el correo (recomendado: "true").
-    "REQUIRE_DKIM": "true",
-    "WA_NUMBER": "593999769785",
     "SITE_URL": "https://forwinnersec.com"
   },
-  // Recordatorio: vencer órdenes viejas y borrar sesiones caducadas.
+  // Cada hora: borrar sesiones y preguntas caducadas y vencer accesos terminados.
   "triggers": { "crons": ["17 * * * *"] },
   // Subdominio de la plataforma (forwinnersec.com ya está en Cloudflare).
   "routes": [{ "pattern": "platform.forwinnersec.com", "custom_domain": true }]
