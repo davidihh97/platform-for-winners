@@ -1,0 +1,188 @@
+// Ampliación de Razonamiento verbal, abstracto y atención (lecciones comunes).
+import { H, P, EX, TIP, LI, CHK, F, T, VF, CMP, ORD, EMP } from '../dsl.js';
+
+export default {
+  'ra-patrones': {
+    theory: [
+      CHK('¿Qué sigue? ◐ ◓ ◑ ◒ ◐ …', ['◓', '◑', '◒', '◐'], 'La mitad oscura gira 90° cada vez; se repite el ciclo.'),
+      H('Contar elementos'),
+      P('A veces la regla está en la cantidad: número de lados, de puntos, de líneas o de figuras. Cuenta y busca una serie numérica.'),
+      EX('Triángulo (3 lados), cuadrado (4), pentágono (5) → sigue el hexágono (6)'),
+      H('Reglas combinadas'),
+      P('Una figura puede girar y, al mismo tiempo, alternar el relleno. Analiza cada característica por separado.'),
+      EX('▲ ▷ ▼ ◁ … el triángulo gira 90° y alterna lleno/vacío → sigue ▷'),
+      CHK('¿Qué sigue? ▲ ▷ ▼ ◁ ▲ …', ['▷', '▶', '▼', '◁'], 'Gira 90° y alterna lleno/vacío: a ▲ (lleno) le sigue ▷ (vacío).'),
+      H('Analogías gráficas'),
+      P('«A es a B como C es a ?»: descubre qué transformación convierte A en B (giro, espejo, cambio de color, aumento) y aplícala a C.'),
+      EX('↑ es a ↓ como → es a ← (giro de 180°)'),
+      TIP('Si dudas entre dos opciones, revisa la regla en TODOS los pasos, no solo en el último.'),
+    ],
+    exercises: [
+      F('↑ es a ↓ como ↗ es a:', ['↙', '↘', '↖', '↗'], 'Giro de 180°: ↗ → ↙.'),
+      F('¿Qué sigue? △ □ ⬠ …', ['⬡ (hexágono)', '△', '○', '□'], 'Se agrega un lado: 3, 4, 5 → 6.'),
+      F('¿Qué sigue? ★ ☆ ☆ ★ ☆ ☆ ★ ☆ …', ['☆', '★', '✦', '○'], 'Patrón ★ ☆ ☆ que se repite.'),
+      VF('Un giro de 360° deja la figura igual que al inicio.', true, 'Es una vuelta completa.'),
+      VF('Dos giros de 90° en sentido horario equivalen a un giro de 180°.', true, '90° + 90° = 180°.'),
+      CMP('Si una flecha → gira 90° en sentido horario, apunta hacia ___.', ['abajo'], '→ gira a ↓.'),
+      EMP('Une cada flecha con su posición después de girar 180°:', [['↑', '↓'], ['→', '←'], ['↗', '↙'], ['↖', '↘']], 'Giro de media vuelta.'),
+      ORD('Ordena la secuencia de una flecha que gira 90° en sentido horario, empezando por ↑:', ['↑', '→', '↓', '←'], 'Sentido de las manecillas del reloj.'),
+    ],
+    patch: { 0: { hint: 'Mira hacia dónde apunta la flecha en cada paso.' }, 6: { hint: 'Revisa qué figura falta en cada fila.' } },
+  },
+
+  'at-atencion': {
+    theory: [
+      CHK('¿Cuál es idéntico a «QX-8061»?', ['QX-8061', 'OX-8061', 'QX-8601', 'QX-8016'], 'Compara de 2 en 2: QX, 80, 61.'),
+      H('Entrenamiento diario (5 minutos)'),
+      LI('Copia una placa o un código, tápalo y escríbelo de memoria.', 'Cuenta las letras «a» de un párrafo y verifica.', 'Busca diferencias entre dos imágenes o textos parecidos.', 'Haz sumas y restas rápidas contra reloj.'),
+      H('Errores típicos'),
+      LI('Confundir letras parecidas: b/d, p/q, m/n, rn/m.', 'Confundir números: 6/9, 1/7, 3/8, 0/O.', 'Saltarse una línea al contar.', 'Leer la palabra que esperas y no la que está escrita.'),
+      CHK('¿Qué par de caracteres se confunde con más frecuencia?', ['0 y O', 'A y Z', '2 y 7', 'K y M'], 'El cero y la letra O casi no se distinguen a simple vista.'),
+      TIP('Lee los códigos en voz baja por bloques («ka-siete, be-equis…»): el oído ayuda a detectar diferencias.'),
+    ],
+    exercises: [
+      T('Rapidez: {a} × {b} = ?', { a: '3..12', b: '3..12' }, 'a*b', { wrong: ['a*b+a', 'a*b-b', 'a+b'], explain: '{a} × {b} = {=a*b}' }),
+      T('Rapidez: {a} − {b} + {c} = ?', { a: '30..90', b: '5..29', c: '5..30' }, 'a-b+c', { wrong: ['a-b-c', 'a+b+c', 'a-b+c+1'], explain: '{a} − {b} = {=a-b}; + {c} = {=a-b+c}' }),
+      F('¿Cuántas veces aparece «m» en: m n m rn m n m m n?', ['5', '4', '6', '3'], 'm (1) n m (2) rn m (3) n m (4) m (5); «rn» no es «m».'),
+      F('¿Cuál está escrito igual que «8B3-O91»?', ['8B3-O91', '8B3-Q91', '8B3-091', 'B83-O91'], 'Las demás cambian O por Q, O por cero o invierten 8B.'),
+      VF('«Pichincha» y «Pinchicha» están escritas igual.', false, 'Las letras ch y n cambian de lugar.'),
+      CMP('Escribe cuántas veces aparece el 7: 1 7 3 7 7 9 2 7 = ___', ['4', 'cuatro'], '7 aparece en las posiciones 2, 4, 5 y 8.'),
+      EMP('Une cada número con la letra con la que se suele confundir:', [['0', 'O'], ['1', 'l (ele minúscula)'], ['5', 'S'], ['8', 'B']], 'Caracteres que se confunden en los códigos.'),
+      ORD('Ordena las placas alfabéticamente:', ['IBA-1203', 'IBB-0450', 'PBA-2210', 'PCA-1001'], 'Compara letra por letra: I antes que P; IBA antes que IBB.'),
+    ],
+    patch: { 0: { hint: 'Compara de 3 en 3 cifras.' }, 1: { hint: 'Señala cada número con el dedo mientras cuentas.' } },
+  },
+
+  'rv-sinonimos-antonimos': {
+    theory: [
+      CHK('Sinónimo de «sagaz»:', ['astuto', 'torpe', 'lento', 'callado'], 'Sagaz: listo, perspicaz.'),
+      H('Palabras frecuentes en las pruebas'),
+      LI('Ecuánime: justo, imparcial.', 'Pusilánime: cobarde, sin ánimo.', 'Inocuo: que no hace daño.', 'Ubicuo: que está en todas partes.', 'Fútil: de poca importancia.', 'Locuaz: que habla mucho.', 'Taciturno: callado, triste.', 'Inexorable: que no se puede evitar.'),
+      CHK('Antónimo de «locuaz»:', ['taciturno', 'hablador', 'alegre', 'amable'], 'Locuaz habla mucho; taciturno, poco.'),
+      H('Raíces que ayudan'),
+      LI('«bio» = vida (biología).', '«grafo» = escritura (caligrafía).', '«fobia» = miedo (claustrofobia).', '«filo» = amigo, amor (filosofía).', '«omni» = todo (omnipotente).'),
+      TIP('Si no conoces la palabra, divídela en partes (prefijo + raíz + sufijo) para deducir su significado.'),
+    ],
+    exercises: [
+      VF('«Inocuo» significa que no hace daño.', true, 'Ej.: una sustancia inocua.'),
+      VF('«Pusilánime» es sinónimo de valiente.', false, 'Significa cobarde; su antónimo es valiente.'),
+      CMP('Sinónimo de «fútil»: de poca ___', ['importancia', 'trascendencia'], 'Fútil: trivial, insignificante.'),
+      EMP('Une cada palabra con su sinónimo:', [['Ubicuo', 'Omnipresente'], ['Ecuánime', 'Imparcial'], ['Inexorable', 'Inevitable'], ['Locuaz', 'Hablador'], ['Efímero', 'Pasajero']], 'Vocabulario frecuente.'),
+      EMP('Une cada palabra con su antónimo:', [['Pródigo', 'Tacaño'], ['Diligente', 'Negligente'], ['Veraz', 'Mentiroso'], ['Exiguo', 'Abundante']], 'Antónimos.'),
+      ORD('Ordena de menor a mayor intensidad:', ['tibio', 'caliente', 'ardiente'], 'Grados de intensidad del calor.'),
+      F('Antónimo de «ubicuo»:', ['localizado', 'omnipresente', 'universal', 'disperso'], 'Ubicuo está en todas partes; lo contrario es estar en un solo lugar.'),
+    ],
+    patch: {},
+  },
+
+  'rv-oraciones': {
+    theory: [
+      CHK('Aunque estaba ______, terminó el trabajo a tiempo.', ['enfermo', 'sano', 'feliz', 'listo'], '«Aunque» anuncia un obstáculo.'),
+      H('Oraciones con dos espacios'),
+      P('Resuelve primero el espacio más fácil y descarta las opciones que no sirven; luego verifica el segundo espacio con las que quedan.'),
+      EX('El ______ del río obligó a ______ a las familias. → desborde – evacuar'),
+      H('Palabras comodín que se deben precisar'),
+      LI('Cosa → objeto, asunto, tema, hecho.', 'Hacer → elaborar, construir, redactar, cometer.', 'Tener → poseer, padecer, sentir, contener.', 'Poner → colocar, instalar, escribir, imponer.', 'Decir → afirmar, opinar, declarar, explicar.'),
+      CHK('Palabra más precisa: «El estudiante HIZO un ensayo».', ['redactó', 'puso', 'tuvo', 'dijo'], 'Un ensayo se redacta.'),
+      TIP('Si un conector es de contraste, la palabra que falta debe ir en dirección opuesta a la otra idea.'),
+    ],
+    exercises: [
+      F('La ley fue ______ porque nadie la cumplía.', ['derogada', 'aprobada', 'respetada', 'publicada'], 'Si nadie la cumplía, tenía sentido derogarla.'),
+      F('Palabra más precisa: «El gobierno PUSO un nuevo impuesto».', ['impuso', 'colocó', 'dijo', 'hizo'], 'Un impuesto se impone o establece.'),
+      F('Palabra más precisa: «El paciente TIENE una enfermedad grave».', ['padece', 'posee', 'contiene', 'siente'], 'Una enfermedad se padece.'),
+      VF('En «No estudió; por lo tanto, aprobó», los conectores tienen sentido lógico.', false, '«Por lo tanto» indica consecuencia; no estudiar no lleva a aprobar.'),
+      CMP('Completa con un conector de contraste: «Llovía mucho; ___, salimos a correr.»', ['sin embargo', 'no obstante', 'aun asi', 'aun así'], 'Las ideas se oponen.'),
+      EMP('Une cada verbo general con su reemplazo preciso:', [['Hacer un delito', 'Cometer'], ['Tener una casa', 'Poseer'], ['Poner un cuadro', 'Colgar'], ['Decir un discurso', 'Pronunciar']], 'Precisión léxica.'),
+      ORD('Ordena las palabras para formar una oración: ', ['El', 'estudiante', 'aprobó', 'el', 'examen', 'final'], 'Sujeto + verbo + complemento.'),
+    ],
+    patch: { 3: { hint: 'Empieza por el primer espacio: ¿cómo está un puente que causa problemas?' } },
+  },
+
+  'rv-termino-excluido': {
+    theory: [
+      CHK('¿Qué palabra no pertenece? lápiz – bolígrafo – marcador – cuaderno', ['cuaderno', 'lápiz', 'bolígrafo', 'marcador'], 'Los demás sirven para escribir; el cuaderno es donde se escribe.'),
+      H('Hiperónimos e hipónimos'),
+      P('El hiperónimo es la palabra general (fruta) y los hipónimos son los ejemplos (manzana, pera, uva). En término excluido, a veces la palabra que sobra es el hiperónimo.'),
+      EX('perro – gato – animal – caballo → «animal» es el término general.'),
+      CHK('¿Cuál es el hiperónimo? lunes – martes – día – jueves', ['día', 'lunes', 'martes', 'jueves'], '«Día» incluye a los demás.'),
+      H('Criterios más finos'),
+      LI('Origen: natural o artificial.', 'Estado: sólido, líquido o gaseoso.', 'Lugar: de la costa, la sierra o la Amazonía.', 'Tipo de palabra: verbo, sustantivo o adjetivo.'),
+      TIP('Prueba con varias características: tamaño, uso, origen, materia, lugar. La que deja fuera a una sola palabra es la correcta.'),
+    ],
+    exercises: [
+      F('¿Qué palabra no pertenece? correr – saltar – rápido – nadar', ['rápido', 'correr', 'saltar', 'nadar'], 'Las demás son verbos; «rápido» es adjetivo o adverbio.'),
+      F('¿Qué palabra no pertenece? Chimborazo – Cotopaxi – Tungurahua – Amazonas', ['Amazonas', 'Chimborazo', 'Cotopaxi', 'Tungurahua'], 'Los demás son volcanes; el Amazonas es un río.'),
+      F('¿Qué palabra no pertenece? agua – leche – jugo – pan', ['pan', 'agua', 'leche', 'jugo'], 'Los demás son bebidas.'),
+      VF('En el grupo «rosa, tulipán, flor, girasol», la palabra general es «flor».', true, 'Es el hiperónimo.'),
+      CMP('La palabra general que incluye a «manzana, pera y uva» es ___.', ['fruta', 'frutas'], 'Hiperónimo.'),
+      EMP('Une cada grupo con su categoría:', [['Martillo, destornillador, sierra', 'Herramientas'], ['Guayaquil, Quito, Cuenca', 'Ciudades del Ecuador'], ['Oxígeno, hidrógeno, nitrógeno', 'Elementos químicos'], ['Soneto, oda, elegía', 'Composiciones poéticas']], 'Categorización.'),
+      ORD('Ordena de lo más general a lo más específico:', ['Ser vivo', 'Animal', 'Mamífero', 'Felino', 'Gato'], 'Hiperónimo → hipónimo.'),
+    ],
+    patch: {},
+  },
+
+  'rv-refranes': {
+    theory: [
+      CHK('«Al mal tiempo, buena cara» significa:', ['Hay que enfrentar las dificultades con optimismo', 'Hay que sonreír cuando llueve', 'El clima cambia el ánimo', 'No hay que salir con mal tiempo'], 'Sentido figurado, no literal.'),
+      H('Refranes frecuentes'),
+      LI('«Más vale tarde que nunca»: es mejor hacer algo con retraso que no hacerlo.', '«Ojos que no ven, corazón que no siente»: lo que no se sabe no causa dolor.', '«El que mucho abarca, poco aprieta»: quien hace muchas cosas a la vez no hace bien ninguna.', '«Perro que ladra no muerde»: quien amenaza mucho rara vez actúa.', '«No por mucho madrugar amanece más temprano»: las cosas tienen su tiempo.'),
+      CHK('«El que mucho abarca, poco aprieta» aconseja:', ['No hacer demasiadas cosas a la vez', 'Abrazar fuerte', 'Trabajar más horas', 'Comprar muchas cosas'], 'Se pierde calidad al dispersarse.'),
+      H('Refranes con sentido parecido'),
+      EX('«Dime con quién andas…» y «Quien con lobos anda, a aullar se enseña» → las compañías influyen.'),
+      TIP('Busca la opción que se pueda aplicar a cualquier situación de la vida, no solo a los objetos del refrán.'),
+    ],
+    exercises: [
+      F('«Perro que ladra no muerde» significa:', ['Quien amenaza mucho rara vez cumple', 'Los perros son inofensivos', 'Hay que temer a los perros callados', 'Los perros ladran mucho'], 'Sentido figurado sobre las personas.'),
+      F('«Más vale pájaro en mano que cien volando» significa:', ['Es mejor algo seguro que mucho incierto', 'Hay que cazar pájaros', 'Los pájaros vuelan alto', 'Hay que tener mascotas'], 'Valora lo seguro.'),
+      VF('«Camarón que se duerme se lo lleva la corriente» aconseja estar atento.', true, 'Quien se descuida pierde oportunidades.'),
+      VF('«No por mucho madrugar amanece más temprano» aconseja levantarse tarde.', false, 'Significa que apresurarse no adelanta las cosas: todo tiene su tiempo.'),
+      CMP('Completa el refrán: «Más vale tarde que ___».', ['nunca'], 'Es mejor hacer algo tarde que no hacerlo.'),
+      EMP('Une cada refrán con su enseñanza:', [['Ojos que no ven, corazón que no siente', 'Lo que no se sabe no duele'], ['Al que madruga, Dios le ayuda', 'El esfuerzo da frutos'], ['En boca cerrada no entran moscas', 'Conviene ser prudente al hablar'], ['A caballo regalado no se le mira el diente', 'No se critica un regalo']], 'Interpretación de refranes.'),
+    ],
+    patch: {},
+  },
+
+  'rv-homonimas': {
+    theory: [
+      CHK('«Vaya», «valla» y «baya» son palabras:', ['Homófonas', 'Antónimas', 'Sinónimas', 'Homógrafas'], 'Suenan igual y se escriben distinto.'),
+      H('Parónimas frecuentes'),
+      LI('Absorber (atraer un líquido) – absolver (perdonar).', 'Adoptar (tomar como propio) – adaptar (ajustar).', 'Infligir (causar un daño) – infringir (violar una ley).', 'Especia (condimento) – especie (clase).', 'Desbastar (pulir) – devastar (destruir).'),
+      CHK('«El conductor ______ la ley de tránsito.»', ['infringió', 'infligió', 'infirió', 'infrigió'], 'Infringir = violar una norma.'),
+      H('Homófonas con b/v, s/c/z, h y ll/y'),
+      LI('Botar (tirar) – votar (elegir).', 'Cocer (cocinar) – coser (con aguja).', 'Hecho (hacer) – echo (echar).', 'Halla (hallar) – haya (haber) – aya (niñera).', 'Callado (silencioso) – cayado (bastón).'),
+      TIP('Para b/v, h y s/c/z, busca una palabra de la misma familia: «votar» viene de «voto»; «hecho», de «hacer».'),
+    ],
+    exercises: [
+      F('Completa: «La comida tenía demasiada ______».', ['especia', 'especie', 'espacio', 'especial'], 'Especia = condimento.'),
+      F('Completa: «El juez ______ al acusado por falta de pruebas».', ['absolvió', 'absorbió', 'absolbió', 'absorvió'], 'Absolver = declarar libre de culpa.'),
+      F('Completa: «Tuvimos que ______ el mueble al tamaño de la sala».', ['adaptar', 'adoptar', 'aptar', 'adeptar'], 'Adaptar = ajustar.'),
+      VF('«Cocer» y «coser» son homófonas en el habla seseante del Ecuador.', true, 'Suenan igual y significan cocinar y unir con hilo.'),
+      CMP('Completa con «hecho» o «echo»: «Siempre ___ sal a la sopa».', ['echo'], 'Del verbo echar.'),
+      EMP('Une cada palabra con su significado:', [['Infringir', 'Violar una ley'], ['Infligir', 'Causar un daño o castigo'], ['Absorber', 'Atraer un líquido'], ['Absolver', 'Perdonar o declarar inocente'], ['Devastar', 'Destruir']], 'Parónimas.'),
+      EMP('Une cada homófona con su significado:', [['Botar', 'Tirar'], ['Votar', 'Elegir'], ['Callado', 'Silencioso'], ['Cayado', 'Bastón'], ['Hola', 'Saludo']], 'Homófonas.'),
+    ],
+    patch: {},
+  },
+
+  'rv-comprension': {
+    theory: [
+      CHK('La idea principal de un texto es:', ['La que resume todo su contenido', 'La primera oración siempre', 'Un ejemplo del texto', 'El dato más curioso'], 'Puede estar al inicio, al final o ser implícita.'),
+      H('Plan de redacción: más pistas'),
+      LI('La oración que introduce el tema suele ser general y no tiene conectores de continuación.', 'Pronombres como «esto», «ellos» o «dicho» se refieren a algo mencionado antes: no pueden ir al principio.', 'Conectores de cierre (en conclusión, por eso, finalmente) van al final.', 'Lo general va antes que lo específico.'),
+      CHK('¿Cuál oración NO puede ir al inicio de un texto?', ['«Por eso, muchos decidieron migrar.»', '«La sequía afectó a la región durante años.»', '«El agua es un recurso vital.»', '«Ecuador tiene cuatro regiones.»'], '«Por eso» indica consecuencia de algo dicho antes.'),
+      H('Tipos de preguntas sobre textos'),
+      LI('Literal: lo que dice el texto.', 'Inferencial: lo que se deduce.', 'Intención: qué busca el autor.', 'Vocabulario en contexto.', 'Título adecuado: resume todo el texto.'),
+      TIP('Las palabras «esto», «dicho», «ellos» al inicio de una oración te dicen que no es la primera.'),
+    ],
+    exercises: [
+      F('«Las tortugas gigantes de Galápagos pueden vivir más de cien años. Sin embargo, varias especies están amenazadas por especies introducidas como cabras y ratas.» El mejor título es:', ['Las tortugas de Galápagos: longevas pero amenazadas', 'Las cabras de Galápagos', 'Cómo vivir cien años', 'Ratas en el Ecuador'], 'Recoge las dos ideas del texto.'),
+      VF('Una inferencia puede contradecir lo que dice el texto.', false, 'Debe ser coherente con el texto.'),
+      VF('Una oración que empieza con «Por lo tanto» suele ir al final de un párrafo.', true, 'Introduce una conclusión.'),
+      CMP('La oración que expresa lo más importante de un párrafo se llama idea ___.', ['principal'], 'Las demás son secundarias.'),
+      EMP('Une cada pregunta con su tipo:', [['¿Qué dice el texto sobre…?', 'Literal'], ['¿Qué se puede deducir?', 'Inferencial'], ['¿Qué busca el autor?', 'Intención'], ['¿Qué significa la palabra … en el texto?', 'Vocabulario en contexto']], 'Tipos de preguntas de comprensión.'),
+      ORD('Ordena las oraciones para formar un texto coherente:', ['El café es uno de los productos más exportados del Ecuador.', 'Se cultiva en varias provincias de la costa y la sierra.', 'Además, su calidad es reconocida en el extranjero.', 'Por eso, muchas familias dependen de su producción.'], 'Tema → detalle → añadido → conclusión.'),
+      ORD('Ordena los pasos para resolver una pregunta de comprensión:', ['Leer la pregunta', 'Leer el texto con atención', 'Ubicar la parte del texto que responde', 'Descartar opciones y elegir'], 'Estrategia de lectura.'),
+    ],
+    patch: { 3: { hint: 'Busca las palabras que marcan el orden: primero, luego, después, finalmente.' } },
+  },
+};

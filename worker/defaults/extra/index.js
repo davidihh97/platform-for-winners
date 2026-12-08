@@ -10,8 +10,10 @@ import estadisticaUtn from './estadistica-utn.js';
 import emprendimientoUtn from './emprendimiento-utn.js';
 import generales from './generales.js';
 import comunNumerico from './comun-numerico.js';
+import comunLogico from './comun-logico.js';
+import comunVerbal from './comun-verbal-abstracto.js';
 
-const ALL = [matematicaUtn, fisicaUtn, quimicaUtn, biologiaUtn, anatomiaUtn, lenguajeUtn, estadisticaUtn, emprendimientoUtn, generales, comunNumerico];
+const ALL = [matematicaUtn, fisicaUtn, quimicaUtn, biologiaUtn, anatomiaUtn, lenguajeUtn, estadisticaUtn, emprendimientoUtn, generales, comunNumerico, comunLogico, comunVerbal];
 
 export const EXTRA = Object.assign({}, ...ALL);
 
