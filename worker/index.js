@@ -160,7 +160,7 @@ async function api(request, env, url) {
       const u = C.unisById[b.university];
       need(u, 404, 'Universidad no encontrada');
       const fac = (u.faculties || [])[Number(b.faculty)];
-      const wanted = fac ? new Set(fac.subjects.map((x) => x.toLowerCase())) : null;
+      const wanted = fac ? new Set((fac.subjects || []).map((x) => x.toLowerCase())) : null;
       // Un tema representativo por lección (para registrar en qué tema falló).
       const byLesson = new Map();
       for (const t of allTopics(u)) {

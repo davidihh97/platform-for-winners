@@ -52,6 +52,14 @@ Ejercicios (`worker/engine.js`, copiado igual en el panel para la vista previa):
 
 Contenido inicial (`worker/defaults/`): se carga solo la primera vez (nunca pisa lo editado). **UTN** completa: 8 materias (Matemática, Física, Química, Biología, Anatomía, Lenguaje, Estadística, Emprendimiento), 46 lecciones y ~390 ejercicios, con sus 4 grupos de facultades. Las lecciones también aparecen en temas parecidos de otras universidades por palabras clave.
 
+**Lecciones comunes** (`worker/defaults/comun/`, ~300 ejercicios): razonamiento numérico, lógico, abstracto y verbal, atención y concentración, historia y geografía del Ecuador, historia universal, ciudadanía, filosofía y ética, literatura, gramática, geometría, trigonometría, exponentes y logaritmos, inglés básico y computación. Una lección se reutiliza en cualquier universidad cuyo tema contenga una de sus palabras clave (`EXTRA_KEYWORDS` agrega palabras a las lecciones de la UTN para temas equivalentes). Con esto ~89 % de los temas de las demás universidades tienen clase; los que quedan son pruebas específicas (aptitud física, música, artes, kichwa/shuar, vocación docente) y se ven como «Próximamente».
+
+**Temario de referencia** para las instituciones que no publicaron un desglose oficial (institutos públicos, UPEC, UNESUM, UTELVT, UTB, UTMACH, UTEQ y Amawtay Wasi): áreas de razonamiento verbal, numérico, lógico y abstracto (y atención o interculturalidad según el caso), con una nota visible. Cuando la institución publique su temario, edítalo desde el panel. Las universidades cuyo examen es solo de razonamiento (UCE, UPEC, Yachay) muestran sus áreas en «Qué evalúa» (campo `areas`, editable en Datos del examen).
+
+Para agregar o quitar universidades y clases: Editor → «Nuevo documento» (en blanco o copiando otro) y «Eliminar». Un tema sin lección asignada busca una por palabras clave; si no encuentra, se muestra como «Próximamente».
+
+Nota: la carga inicial solo inserta documentos que no existen. Si ya cargaste una versión anterior en una base local, borra las filas `uni:*` de `pf_content` (o toda la tabla) para recibir el temario actualizado.
+
 ## Protección del contenido (capturas y grabación)
 
 Ningún sitio web puede impedir al 100 % una captura o grabación de pantalla. Netflix lo logra solo con sus **videos**, usando DRM del sistema operativo (la grabación sale en negro). Para texto y ejercicios la plataforma combina (`src/lib/Shield.jsx`):

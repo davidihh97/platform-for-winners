@@ -65,3 +65,15 @@ test('textos generales: precio de $50', () => {
   assert.equal(general.price, 50);
   assert.ok(general.texts.payWhatsapp.includes('{codigo}'));
 });
+
+test('lecciones: identificadores únicos y palabras clave extra válidas', async () => {
+  const lessons = await utnLessonsForTest();
+  const ids = lessons.map((l) => l.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const { EXTRA_KEYWORDS, adjustUni } = await import('../worker/defaults/comun/index.js');
+  for (const k of Object.keys(EXTRA_KEYWORDS)) assert.ok(ids.includes(k), `palabras clave para lección inexistente: ${k}`);
+  const u = adjustUni({ id: 'utb', name: 'UTB', faculties: [{ name: 'Área', careers: 'x' }] });
+  assert.equal(u.faculties.length, 0);
+  assert.equal(u.areas[0].name, 'Área');
+  assert.ok(u.subjects.length >= 4);
+});

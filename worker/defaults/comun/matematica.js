@@ -1,0 +1,86 @@
+// Matemática que aparece en casi todas las universidades y no estaba cubierta por las lecciones de la UTN.
+import { H, P, EX, TIP, LI, FORM, F, T, L } from '../dsl.js';
+
+export default [
+  L('mat-geometria-plana', 'Geometría plana: ángulos, triángulos, áreas y perímetros', 'Matemática', [
+    H('Ángulos'),
+    LI('Complementarios: suman 90°. Suplementarios: suman 180°.', 'Opuestos por el vértice: son iguales.', 'Entre paralelas cortadas por una transversal: alternos internos iguales, correspondientes iguales.', 'Los ángulos internos de un triángulo suman 180°; los de un polígono de n lados, 180°(n − 2).'),
+    H('Triángulos'),
+    FORM('Pitágoras (triángulo rectángulo): c² = a² + b²'),
+    P('Triángulos semejantes: tienen los mismos ángulos y lados proporcionales.'),
+    H('Áreas y perímetros'),
+    FORM('Cuadrado: A = l²   Rectángulo: A = b·h   Triángulo: A = b·h/2   Trapecio: A = (B + b)·h/2   Círculo: A = πr², L = 2πr'),
+    EX('Un rectángulo de 8 × 5: A = 40, P = 2(8 + 5) = 26'),
+    TIP('Ternas pitagóricas que conviene recordar: 3-4-5, 5-12-13, 8-15-17, 6-8-10.'),
+  ], [
+    T('¿Cuál es el complemento de un ángulo de {a}°?', { a: '5..85' }, '90-a', { unit: '°', wrong: ['180-a', 'a-90+180', '90+a'], explain: '90° − {a}° = {=90-a}°' }),
+    T('¿Cuál es el suplemento de un ángulo de {a}°?', { a: '10..170' }, '180-a', { unit: '°', wrong: ['90-a+180-180', '360-a', '180+a'], where: 'a != 90', explain: '180° − {a}° = {=180-a}°' }),
+    T('Dos ángulos de un triángulo miden {a}° y {b}°. ¿Cuánto mide el tercero?', { a: '20..90', b: '20..80' }, '180-a-b', { unit: '°', wrong: ['180-a+b', '90-a-b+90+10', '360-a-b'], where: 'a + b < 170', explain: '180° − {a}° − {b}° = {=180-a-b}°' }),
+    T('Los catetos de un triángulo rectángulo miden {=3*k} y {=4*k}. ¿Cuánto mide la hipotenusa?', { k: '1..6' }, '5*k', { wrong: ['7*k', '5*k+1', '6*k'], explain: '√(({=3*k})² + ({=4*k})²) = √{=25*k^2} = {=5*k}' }),
+    T('¿Cuál es el área de un triángulo de base {b} cm y altura {h} cm?', { b: '4..20', h: '3..15' }, 'b*h/2', { unit: 'cm²', wrong: ['b*h', 'b+h', '2*(b+h)'], explain: '{b} × {h} ÷ 2 = {=b*h/2} cm²' }),
+    T('Un rectángulo mide {b} m por {h} m. ¿Cuál es su perímetro?', { b: '3..30', h: '2..20' }, '2*(b+h)', { unit: 'm', wrong: ['b*h', 'b+h', '4*b'], where: 'b != h', explain: '2({b} + {h}) = {=2*(b+h)} m' }),
+    T('¿Cuánto suman los ángulos internos de un polígono de {n} lados?', { n: '5..12' }, '180*(n-2)', { unit: '°', wrong: ['180*n', '360*(n-2)', '180*(n-1)'], explain: '180° × ({n} − 2) = {=180*(n-2)}°' }),
+    T('¿Cuál es el área de un círculo de radio {r} cm? (usa π ≈ 3,14)', { r: '2..10' }, '3.14*r^2', { unit: 'cm²', wrong: ['2*3.14*r', '3.14*r', '3.14*(2*r)^2'], explain: 'π·r² = 3,14 × {=r^2} = {=3.14*r^2} cm²' }),
+    F('Si dos ángulos son opuestos por el vértice y uno mide 47°, el otro mide:', ['47°', '133°', '43°', '313°'], 'Los ángulos opuestos por el vértice son iguales.'),
+  ], ['geometria plana', 'geometria basica', 'area y perimetro', 'areas y perimetros', 'angulos', 'triangulos', 'poligonos', 'circunferencia y areas', 'geometria y medidas', 'congruencia y semejanza', 'paralelismo', 'geometria']),
+
+  L('mat-trigonometria', 'Trigonometría', 'Matemática', [
+    H('Razones trigonométricas'),
+    FORM('sen α = opuesto / hipotenusa    cos α = adyacente / hipotenusa    tan α = opuesto / adyacente'),
+    H('Valores notables'),
+    LI('sen 30° = 1/2;  cos 30° = √3/2;  tan 30° = √3/3', 'sen 45° = cos 45° = √2/2;  tan 45° = 1', 'sen 60° = √3/2;  cos 60° = 1/2;  tan 60° = √3'),
+    H('Identidades y conversión'),
+    FORM('sen²α + cos²α = 1        π rad = 180°'),
+    H('Triángulos no rectángulos'),
+    FORM('Ley de senos: a/sen A = b/sen B = c/sen C      Ley de cosenos: a² = b² + c² − 2bc·cos A'),
+    TIP('Para pasar de grados a radianes multiplica por π/180; de radianes a grados, por 180/π.'),
+  ], [
+    T('En un triángulo rectángulo el cateto opuesto a α mide {=3*k} y la hipotenusa {=5*k}. ¿Cuánto vale sen α?', { k: '1..5' }, '0.6', { wrong: ['0.8', '0.75', '1.33'], explain: 'sen α = {=3*k}/{=5*k} = 3/5 = 0,6' }),
+    T('Una escalera de {l} m forma un ángulo de 30° con el piso. ¿A qué altura llega?', { l: '4,6,8,10,12' }, 'l/2', { unit: 'm', wrong: ['l', 'l*2', 'l/3'], explain: 'h = {l} · sen 30° = {l} · 1/2 = {=l/2} m' }),
+    T('Convierte {g}° a radianes.', { g: '30,45,60,90,120,135,150,180,270' }, '{=g/gcd(g,180)}π/{=180/gcd(g,180)}', { answerType: 'texto', wrong: ['{=180/gcd(g,180)}π/{=g/gcd(g,180)}', '{=g/gcd(g,180)}π/{=360/gcd(g,180)}', '{=g/gcd(g,180)+1}π/{=180/gcd(g,180)}'], where: 'g != 180', explain: '{g} × π/180 = {=g/gcd(g,180)}π/{=180/gcd(g,180)} (simplificando)' }),
+    F('Si sen α = 3/5 y α es agudo, ¿cuánto vale cos α?', ['4/5', '3/4', '5/3', '2/5'], 'cos α = √(1 − 9/25) = √(16/25) = 4/5.'),
+    F('¿Cuánto vale sen 30°?', ['1/2', '√3/2', '√2/2', '1'], 'Valor notable: sen 30° = 1/2.'),
+    F('¿Cuánto vale tan 45°?', ['1', '0', '√3', '1/2'], 'En 45° el cateto opuesto y el adyacente son iguales.'),
+    F('¿Qué identidad es correcta?', ['sen²α + cos²α = 1', 'sen α + cos α = 1', 'tan α = cos α / sen α', 'sen²α − cos²α = 1'], 'Identidad pitagórica fundamental.'),
+    F('¿Qué ley usarías para hallar un lado conociendo dos lados y el ángulo comprendido entre ellos?', ['Ley de cosenos', 'Ley de senos', 'Teorema de Tales', 'Teorema del seno doble'], 'a² = b² + c² − 2bc·cos A.'),
+    F('π/3 radianes equivalen a:', ['60°', '30°', '45°', '120°'], '180° ÷ 3 = 60°.'),
+  ], ['trigonometr', 'ley de senos', 'leyes de senos', 'razones e identidades', 'medidas del angulo', 'triangulos rectangulos', 'triangulo rectangulo']),
+
+  L('mat-exp-log', 'Funciones exponencial y logarítmica', 'Matemática', [
+    H('Exponencial'),
+    P('f(x) = aˣ con a > 0 y a ≠ 1. Si a > 1 es creciente; si 0 < a < 1 es decreciente. Siempre es positiva y corta al eje y en (0, 1).'),
+    H('Logaritmo'),
+    FORM('log_b(x) = y  ⇔  bʸ = x'),
+    LI('log_b(m·n) = log_b m + log_b n', 'log_b(m/n) = log_b m − log_b n', 'log_b(mᵏ) = k·log_b m', 'log_b b = 1;  log_b 1 = 0', 'log es base 10; ln es base e ≈ 2,718'),
+    EX('log₂ 32 = 5 porque 2⁵ = 32'),
+    EX('2ˣ⁺¹ = 16 → 2ˣ⁺¹ = 2⁴ → x + 1 = 4 → x = 3'),
+    TIP('En ecuaciones exponenciales, escribe ambos lados con la misma base y compara exponentes.'),
+  ], [
+    T('Calcula log_{b} {=b^n}', { b: '2,3,5,10', n: '2..5' }, 'n', { wrong: ['b*n', 'b^n', 'n+1'], where: 'b^n <= 100000', explain: '{b}^{n} = {=b^n}, así que log_{b} {=b^n} = {n}' }),
+    T('Resuelve: {b}^(x + {k}) = {=b^(n+k)}', { b: '2,3', k: '1..3', n: '1..4' }, 'n', { wrong: ['n+k', 'n-1', 'n+k*2'], explain: '{=b^(n+k)} = {b}^{=n+k} → x + {k} = {=n+k} → x = {n}' }),
+    T('Si log 2 ≈ 0,301 y log 3 ≈ 0,477, ¿cuánto vale log {=2^a*3^c}?', { a: '1..3', c: '1..2' }, 'a*0.301+c*0.477', { decimals: 3, wrong: ['a*0.477+c*0.301', '0.301*0.477*a*c', 'a*0.301+c*0.477+1'], explain: 'log(2^{a}·3^{c}) = {a}(0,301) + {c}(0,477) = {=a*0.301+c*0.477|3}' }),
+    F('¿Cuál es el valor de log 1 (en cualquier base)?', ['0', '1', '10', 'No existe'], 'Todo número elevado a 0 es 1.'),
+    F('La función f(x) = (1/2)ˣ es:', ['decreciente', 'creciente', 'constante', 'periódica'], 'La base está entre 0 y 1.'),
+    F('log₃ 81 =', ['4', '3', '27', '9'], '3⁴ = 81.'),
+    F('ln e =', ['1', '0', 'e', '10'], 'El logaritmo de la base es 1.'),
+  ], ['exponencial', 'logaritm']),
+
+  L('mat-potencias-radicales', 'Potencias, radicales y racionalización', 'Matemática', [
+    H('Leyes de los exponentes'),
+    LI('aᵐ · aⁿ = aᵐ⁺ⁿ', 'aᵐ / aⁿ = aᵐ⁻ⁿ', '(aᵐ)ⁿ = aᵐⁿ', 'a⁰ = 1 (a ≠ 0)', 'a⁻ⁿ = 1/aⁿ', 'a^(m/n) = ⁿ√(aᵐ)'),
+    H('Radicales'),
+    P('Para simplificar, descompón en factores y saca los que tengan exponente igual al índice: √72 = √(36·2) = 6√2. Solo se suman radicales semejantes (mismo índice y radicando).'),
+    H('Racionalización'),
+    EX('3/√5 = 3√5/5'),
+    EX('2/(√3 − 1) = 2(√3 + 1)/(3 − 1) = √3 + 1 (se multiplica por el conjugado)'),
+    TIP('Los cuadrados perfectos hasta 400 y los cubos hasta 1000 te ahorran tiempo en el examen.'),
+  ], [
+    T('Simplifica: {b}^{m} · {b}^{n} ÷ {b}^{k}', { b: '2,3,5,7', m: '2..9', n: '2..9', k: '1..6' }, '{b}^{=m+n-k}', { answerType: 'texto', wrong: ['{b}^{=m*n-k}', '{b}^{=m+n+k}', '{b}^{=m*n/k}'], where: 'm+n-k > 1 && m*n-k != m+n-k', explain: 'Se suman y restan exponentes: {m} + {n} − {k} = {=m+n-k}' }),
+    T('Calcula: {a}^(-{n})', { a: '2,3,4,5', n: '1..3' }, '1/{=a^n}', { answerType: 'texto', wrong: ['-{=a^n}', '{=a^n}', '-1/{=a^n}'], explain: 'a⁻ⁿ = 1/aⁿ = 1/{=a^n}' }),
+    T('Simplifica: √{=k^2*m}', { k: '2..9', m: '2,3,5,6,7' }, '{k}√{m}', { answerType: 'texto', wrong: ['{m}√{k}', '{=k*m}√{m}', '{=k^2}√{m}'], explain: '√{=k^2*m} = √({=k^2}·{m}) = {k}√{m}' }),
+    T('Calcula: {=n^3}^(1/3) + {=m^2}^(1/2)', { n: '2..6', m: '2..12' }, 'n+m', { wrong: ['n*m', 'n^3+m^2', 'n+m+1'], explain: '∛{=n^3} = {n} y √{=m^2} = {m}; suma {=n+m}' }),
+    F('Racionaliza: 6/√3', ['2√3', '6√3', '√3/2', '3√2'], '6/√3 · √3/√3 = 6√3/3 = 2√3.'),
+    F('√12 + √27 =', ['5√3', '√39', '6√3', '13√3'], '√12 = 2√3 y √27 = 3√3; suma 5√3.'),
+    F('(2³)² =', ['64', '32', '12', '256'], '(2³)² = 2⁶ = 64.'),
+  ], ['radicales', 'racionalizacion', 'potenciacion', 'potencias', 'operaciones con radicales']),
+];

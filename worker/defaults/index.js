@@ -12,8 +12,10 @@ import utnAna from './utn/anatomia.js';
 import utnLen from './utn/lenguaje.js';
 import utnEst from './utn/estadistica.js';
 import utnEmp from './utn/emprendimiento.js';
+import { commonLessons, EXTRA_KEYWORDS, adjustUni } from './comun/index.js';
 
-export const SEED_VERSION = 1;
+// 1: UTN. 2: lecciones comunes (razonamientos, sociales, lengua, matemática, inglés, computación) y temarios de referencia.
+export const SEED_VERSION = 2;
 
 const UTN_SUBJECTS = [
   ['mat', 'Matemática', utnMat],
@@ -50,9 +52,11 @@ export function buildDefaults() {
     const { topics, ...rest } = u;
     void topics;
     const base = { ...rest, visible: true };
-    return base.id === 'utn' ? utn(base) : base;
+    return base.id === 'utn' ? utn(base) : adjustUni(base);
   });
-  const lessons = [...generic, ...UTN_SUBJECTS.flatMap(([, , l]) => l)];
+  const lessons = [...generic, ...UTN_SUBJECTS.flatMap(([, , l]) => l), ...commonLessons].map((l) =>
+    EXTRA_KEYWORDS[l.id] ? { ...l, keywords: [...new Set([...(l.keywords || []), ...EXTRA_KEYWORDS[l.id]])] } : l
+  );
   return [
     { key: 'general', kind: 'general', title: 'General', value: general },
     ...unis.map((u) => ({ key: `uni:${u.id}`, kind: 'uni', title: `${u.sigla} · ${u.name}`, value: u })),

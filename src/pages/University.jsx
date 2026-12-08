@@ -24,10 +24,11 @@ export default function University({ id }) {
   if (err) return <div className="page"><div className="wrap"><div className="alert bad">{err}</div></div></div>;
   if (!u) return <div className="spin" />;
 
-  const ready = u.subjects.some((s) => s.units.some((x) => x.topics.some((t) => t.ready)));
+  const subs = u.subjects || [];
+  const ready = subs.some((s) => s.units.some((x) => x.topics.some((t) => t.ready)));
   const F = u.faculties?.[fac];
-  const wanted = F ? new Set(F.subjects.map((x) => x.toLowerCase())) : null;
-  const subjects = wanted ? u.subjects.filter((s) => wanted.has(s.name.toLowerCase())) : u.subjects;
+  const wanted = F?.subjects?.length ? new Set(F.subjects.map((x) => x.toLowerCase())) : null;
+  const subjects = wanted ? subs.filter((s) => wanted.has(s.name.toLowerCase())) : subs;
   return (
     <div className="page">
       <div className="wrap">
@@ -67,13 +68,24 @@ export default function University({ id }) {
                 <h3>{F.name}</h3>
                 {F.careers && <p>{F.careers}</p>}
                 {F.exam && <p className="small mute">{F.exam}</p>}
-                <div className="meta">{F.subjects.map((s) => <span className="pill" key={s}>{s}</span>)}</div>
+                <div className="meta">{(F.subjects || []).map((s) => <span className="pill" key={s}>{s}</span>)}</div>
               </div>
             )}
           </div>
         )}
 
-        {!u.subjects.length && <p className="empty">Estamos preparando el temario de esta universidad. Aparecerá aquí apenas esté listo.</p>}
+        {u.areas?.length > 0 && (
+          <div className="subject">
+            <h2>Qué evalúa</h2>
+            <div className="grid areas" style={{ marginTop: 18 }}>
+              {u.areas.map((a, i) => (
+                <div className="card" key={i}><h3>{a.name}</h3>{a.text && <p>{a.text}</p>}</div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!subs.length && <p className="empty">Estamos preparando el temario de esta universidad. Aparecerá aquí apenas esté listo.</p>}
         {subjects.map((s, si) => (
           <section className="subject" key={s.id + si}>
             <h2>{s.name}</h2>
