@@ -4,8 +4,12 @@ import matematicaUtn from './matematica-utn.js';
 import fisicaUtn from './fisica-utn.js';
 import quimicaUtn from './quimica-utn.js';
 import biologiaUtn from './biologia-utn.js';
+import anatomiaUtn from './anatomia-utn.js';
+import lenguajeUtn from './lenguaje-utn.js';
+import estadisticaUtn from './estadistica-utn.js';
+import emprendimientoUtn from './emprendimiento-utn.js';
 
-const ALL = [matematicaUtn, fisicaUtn, quimicaUtn, biologiaUtn];
+const ALL = [matematicaUtn, fisicaUtn, quimicaUtn, biologiaUtn, anatomiaUtn, lenguajeUtn, estadisticaUtn, emprendimientoUtn];
 
 export const EXTRA = Object.assign({}, ...ALL);
 
