@@ -13,9 +13,11 @@ import utnLen from './utn/lenguaje.js';
 import utnEst from './utn/estadistica.js';
 import utnEmp from './utn/emprendimiento.js';
 import { commonLessons, EXTRA_KEYWORDS, adjustUni } from './comun/index.js';
+import { applyExtra } from './extra/index.js';
 
-// 1: UTN. 2: lecciones comunes (razonamientos, sociales, lengua, matemática, inglés, computación) y temarios de referencia.
-export const SEED_VERSION = 3;
+// 1: UTN. 2: lecciones comunes y temarios de referencia. 3: términos. 4: clases ampliadas e interactivas.
+// Al subir la versión se agregan los documentos nuevos y se actualizan los que nadie editó desde el panel.
+export const SEED_VERSION = 4;
 
 const UTN_SUBJECTS = [
   ['mat', 'Matemática', utnMat],
@@ -55,7 +57,7 @@ export function buildDefaults() {
     return base.id === 'utn' ? utn(base) : adjustUni(base);
   });
   const lessons = [...generic, ...UTN_SUBJECTS.flatMap(([, , l]) => l), ...commonLessons].map((l) =>
-    EXTRA_KEYWORDS[l.id] ? { ...l, keywords: [...new Set([...(l.keywords || []), ...EXTRA_KEYWORDS[l.id]])] } : l
+    applyExtra(EXTRA_KEYWORDS[l.id] ? { ...l, keywords: [...new Set([...(l.keywords || []), ...EXTRA_KEYWORDS[l.id]])] } : l)
   );
   return [
     { key: 'general', kind: 'general', title: 'General', value: general },

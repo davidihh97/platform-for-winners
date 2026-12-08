@@ -318,3 +318,40 @@ dialog::backdrop { background: var(--scrim); }
 .foot .wrap { display: flex; gap: 18px; justify-content: space-between; flex-wrap: wrap; }
 .foot a { color: inherit; }
 .refund a, .check a { text-decoration: underline; }
+
+/* Preguntas interactivas */
+.q-ok { border-left: 3px solid var(--ok); padding-left: 14px; }
+.q-bad { border-left: 3px solid var(--bad); padding-left: 14px; }
+.q-tools { margin-top: 14px; gap: 14px; align-items: center; }
+.hint { font-size: 14px; color: var(--ink); background: color-mix(in srgb, #f5c542 14%, transparent); padding: 8px 12px; border-radius: 10px; }
+.write { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.write input { max-width: 220px; font-size: 18px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: 10px; background: transparent; color: inherit; }
+input.blank { display: inline-block; width: 11ch; margin: 0 6px; font: inherit; padding: 2px 8px; border: none; border-bottom: 2px solid var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); color: inherit; border-radius: 6px 6px 0 0; }
+.order { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.order li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; }
+.order .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--ink); color: var(--bg, #fff); flex: none; }
+.order .t { flex: 1; }
+.order .mv { display: flex; gap: 4px; }
+.order .mv button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line-2); background: transparent; color: inherit; cursor: pointer; font-size: 16px; }
+.order .mv button:disabled { opacity: 0.3; cursor: default; }
+.match { display: grid; gap: 8px; margin-top: 14px; }
+.match-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 12px; }
+.match-row select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line-2); background: transparent; color: inherit; font: inherit; }
+@media (max-width: 560px) { .match-row { grid-template-columns: 1fr; } .match-row .arr { display: none; } }
+.steps-box { margin-top: 10px; }
+.steps-box ol { margin: 6px 0 10px 18px; display: grid; gap: 6px; }
+.progress-row { display: flex; gap: 14px; align-items: center; margin: 18px 0; }
+.progress-row .bar { flex: 1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.progress-row .bar i { display: block; height: 100%; background: var(--ok); transition: width 0.3s; }
+
+/* Teoría por partes */
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 8px; }
+.toc button { display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px 7px 7px; border-radius: 99px; border: 1px solid var(--line-2); background: transparent; color: var(--mute); font: inherit; font-size: 13px; cursor: pointer; }
+.toc button .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--line); color: var(--ink); }
+.toc button.seen .n { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.toc button.on { border-color: var(--ink); color: var(--ink); }
+.toc button.on .n { background: var(--ink); color: var(--bg, #fff); }
+.part { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.part > h3 { margin-top: 6px; }
+.part-nav { margin-top: 32px; gap: 10px; flex-wrap: wrap; }
+.check-box { margin: 22px 0; padding: 18px; border-radius: 14px; border: 1px dashed var(--line-2); background: color-mix(in srgb, var(--ink) 3%, transparent); }

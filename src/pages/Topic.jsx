@@ -40,17 +40,11 @@ export default function Topic({ uni, topic }) {
               ))}
             </div>
             {tab === 'teoria' && (
-              <div className="theory">
-                {L.theory.map((b, i) => <Block key={i} b={b} />)}
-                <div className="row" style={{ marginTop: 32 }}>
-                  <button className="btn" onClick={() => setTab('practica')}>Practicar este tema</button>
-                  <button className="btn o" onClick={() => setTab('evaluacion')}>Ir a la evaluación</button>
-                </div>
-              </div>
+              <Theory lesson={L} onPractice={() => setTab('practica')} onEval={() => setTab('evaluacion')} />
             )}
             {tab === 'practica' && (
               <>
-                <p className="small mute" style={{ marginTop: 18 }}>Práctica libre: ves la respuesta y la explicación al calificar. No cuenta para dominar el tema.</p>
+                <p className="small mute" style={{ marginTop: 18 }}>Práctica libre: comprueba cada pregunta al instante, usa las pistas y mira la solución paso a paso. No cuenta para dominar el tema.</p>
                 <Quiz university={uni} topic={topic} count={5} />
               </>
             )}
@@ -75,7 +69,99 @@ export default function Topic({ uni, topic }) {
   );
 }
 
-// Bloques de teoría que se editan en el panel: h (subtítulo), p (párrafo), ex (ejemplo), tip, list (un ítem por línea) y formula.
+// La teoría se divide en partes (cada subtítulo empieza una). Se lee una parte a la vez, con índice
+// y preguntas de comprobación; las partes leídas se recuerdan en este navegador.
+function sections(theory) {
+  const out = [];
+  for (const b of theory) {
+    if (b.t === 'h' || !out.length) out.push({ title: b.t === 'h' ? b.text : 'Introducción', blocks: [] });
+    if (b.t !== 'h') out[out.length - 1].blocks.push(b);
+  }
+  return out;
+}
+
+function Theory({ lesson, onPractice, onEval }) {
+  const parts = sections(lesson.theory || []);
+  const key = 'fw-read:' + lesson.id;
+  const [seen, setSeen] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(key) || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    if (!seen.includes(at)) {
+      const s = [...seen, at];
+      setSeen(s);
+      localStorage.setItem(key, JSON.stringify(s));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [at]);
+  const go = (i) => {
+    setAt(i);
+    document.querySelector('.lesson-tabs')?.scrollIntoView({ behavior: 'smooth' });
+  };
+  const P = parts[at];
+  if (!P) return null;
+  const last = at === parts.length - 1;
+  return (
+    <div className="theory">
+      <div className="toc" role="navigation" aria-label="Partes de la clase">
+        {parts.map((p, i) => (
+          <button key={i} className={(i === at ? 'on ' : '') + (seen.includes(i) ? 'seen' : '')} onClick={() => go(i)}>
+            <span className="n">{seen.includes(i) && i !== at ? '✓' : i + 1}</span>{p.title}
+          </button>
+        ))}
+      </div>
+      <div className="part">
+        <span className="label">Parte {at + 1} de {parts.length}</span>
+        <h3>{P.title}</h3>
+        {P.blocks.map((b, i) => <Block key={at + '-' + i} b={b} />)}
+      </div>
+      <div className="row part-nav">
+        {at > 0 && <button className="btn o" onClick={() => go(at - 1)}>← Anterior</button>}
+        <span className="spacer" />
+        {!last ? (
+          <button className="btn" onClick={() => go(at + 1)}>Siguiente: {parts[at + 1].title} →</button>
+        ) : (
+          <>
+            <button className="btn" onClick={onPractice}>Practicar este tema</button>
+            <button className="btn o" onClick={onEval}>Ir a la evaluación</button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Pregunta de comprobación dentro de la teoría: respuesta inmediata, no cuenta para la nota.
+function Check({ b }) {
+  const [opts] = useState(() => [...(b.options || [])].sort(() => Math.random() - 0.5));
+  const [pick, setPick] = useState(null);
+  const ok = pick != null && pick === b.options[0];
+  return (
+    <div className="check-box">
+      <span className="label">Comprueba</span>
+      <p className="qt">{b.text}</p>
+      <div className="opts">
+        {opts.map((o) => {
+          let cls = 'opt';
+          if (pick != null) {
+            if (o === b.options[0] && ok) cls += ' right';
+            else if (o === pick) cls += ' wrong';
+          }
+          return <button key={o} className={cls} disabled={ok} onClick={() => setPick(o)}>{o}</button>;
+        })}
+      </div>
+      {pick != null && <p className="explain">{ok ? '✓ ¡Bien! ' : '✗ No es esa. Vuelve a leer y prueba otra opción. '}{ok && b.explain}</p>}
+    </div>
+  );
+}
+
+// Bloques de teoría que se editan en el panel: h (subtítulo: empieza una parte), p (párrafo), ex (ejemplo),
+// tip, list (un ítem por línea), formula y check (pregunta de comprobación: la primera opción es la correcta).
 function Block({ b }) {
   const text = b.text ?? b[b.t] ?? '';
   switch (b.t) {
@@ -84,6 +170,7 @@ function Block({ b }) {
     case 'tip': return <div className="tip"><b>Tip · </b>{text}</div>;
     case 'formula': return <div className="formula">{text}</div>;
     case 'list': return <ul>{String(text).split('\n').filter((x) => x.trim()).map((x, i) => <li key={i}>{x}</li>)}</ul>;
+    case 'check': return <Check b={b} />;
     default: return <p>{text}</p>;
   }
 }

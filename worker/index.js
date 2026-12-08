@@ -4,7 +4,7 @@
 import { json, fail, HttpError, need, sha256, randomToken, hashPassword, checkPassword, readCookie, cookie, limited, ipOf, readBody, validCedula } from './lib.js';
 import { currentOrder, publicOrder } from './payments.js';
 import { getContent, allTopics } from './content.js';
-import { makeQuestion } from './engine.js';
+import { makeQuestion, grade, publicQuestion } from './engine.js';
 
 const COOKIE = 'fw_pf';
 const SESSION_DAYS = 30;
@@ -189,7 +189,7 @@ async function api(request, env, url) {
       need(byLesson.size, 404, 'El simulador de esta universidad estará disponible pronto.');
       const n = Math.min(Number(b.count) || 20, 60);
       const order = shuffle([...byLesson.values()]);
-      const qs = Array.from({ length: n }, (_, i) => order[i % order.length]).map(({ lesson, topic }) => ({ ...pickQuestions(lesson, 1, seen)[0], topic }));
+      const qs = Array.from({ length: n }, (_, i) => order[i % order.length]).map(({ lesson, topic }) => ({ ...pickQuestions(lesson, 1, seen, { input: false })[0], topic }));
       return json({ questions: await storeQuestions(env, st.id, qs.filter((q) => q.q)), minutes: Math.ceil(n * 1.3) });
     }
     const { t, lesson } = topicOf(C, b.university, b.topic);
@@ -198,6 +198,17 @@ async function api(request, env, url) {
     const n = b.mode === 'evaluacion' ? evalN : Math.min(Number(b.count) || 5, 10);
     const qs = pickQuestions(lesson, n, seen).map((q) => ({ ...q, topic: t.id }));
     return json({ questions: await storeQuestions(env, st.id, qs), passScore: C.general.passScore ?? 70 });
+  }
+  // Práctica: comprueba una pregunta al instante. La primera respuesta queda fija (no se puede cambiar tras ver la solución).
+  if (p === '/api/check-one' && m === 'POST') {
+    const b = await readBody(request);
+    const row = await env.DB.prepare('SELECT * FROM pf_pending_answers WHERE id = ? AND student_id = ?').bind(String(b.id), st.id).first();
+    need(row, 410, 'Esta pregunta expiró. Pide preguntas nuevas.');
+    const choice = row.checked ? JSON.parse(row.choice) : cleanChoice(b.choice);
+    need(choice != null && choice !== '', 400, 'Responde antes de comprobar');
+    const g = gradeRow(row, choice);
+    if (!row.checked) await env.DB.prepare('UPDATE pf_pending_answers SET choice = ?, checked = 1 WHERE id = ?').bind(JSON.stringify(choice), row.id).run();
+    return json({ id: row.id, correct: g.correct, answer: row.answer, explain: row.explain, steps: g.steps });
   }
   if (p === '/api/check' && m === 'POST') {
     const b = await readBody(request);
@@ -210,8 +221,9 @@ async function api(request, env, url) {
     const out = answers.map((a) => {
       const row = byId[String(a.id)];
       if (!row) return { id: a.id, expired: true };
-      const choice = a.choice == null ? null : String(a.choice);
-      return { id: a.id, correct: choice === row.answer, answer: row.answer, explain: row.explain, row, choice };
+      // En la práctica, la respuesta ya comprobada pregunta por pregunta es la que cuenta.
+      const g = row.checked ? { ...gradeRow(row, JSON.parse(row.choice)) } : gradeRow(row, cleanChoice(a.choice));
+      return { id: a.id, correct: g.correct, answer: row.answer, explain: row.explain, steps: g.steps, row, choice: g.shown, kind: g.kind };
     });
     const graded = out.filter((x) => !x.expired);
     const mode = ['simulador', 'evaluacion'].includes(b.mode) ? b.mode : 'ejercicio';
@@ -223,12 +235,12 @@ async function api(request, env, url) {
       await env.DB.prepare(`DELETE FROM pf_pending_answers WHERE student_id = ? AND id IN (${marks})`).bind(st.id, ...ids).run();
       const att = await env.DB.prepare('INSERT INTO pf_attempts (student_id, university, topic, kind, correct, total, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id')
         .bind(st.id, uni, String(b.topic || 'simulador').slice(0, 60), mode, ok, graded.length, Date.now()).first();
-      await env.DB.batch(graded.map((x) => env.DB.prepare('INSERT INTO pf_attempt_items (attempt_id, student_id, ex_key, topic, q, options, choice, answer, correct, explain) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(att.id, st.id, x.row.ex_key, x.row.topic, x.row.q || '', x.row.options, x.choice, x.row.answer, x.correct ? 1 : 0, x.row.explain || '')));
+      await env.DB.batch(graded.map((x) => env.DB.prepare('INSERT INTO pf_attempt_items (attempt_id, student_id, ex_key, topic, q, options, choice, answer, correct, explain, kind, steps) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(att.id, st.id, x.row.ex_key, x.row.topic, x.row.q || '', x.row.options, x.choice, x.row.answer, x.correct ? 1 : 0, x.row.explain || '', x.kind, x.steps ? JSON.stringify(x.steps) : null)));
       const score = Math.round((ok / graded.length) * 100);
       summary = { attempt: att.id, correct: ok, total: graded.length, score, passScore, passed: score >= passScore };
     }
-    return json({ results: out.map(({ row, choice, ...x }) => x), summary });
+    return json({ results: out.map(({ row, ...x }) => x), summary });
   }
   // Intentos anteriores (solo la nota) y el detalle de uno para revisar los errores.
   if (p === '/api/attempts' && m === 'GET') {
@@ -242,10 +254,10 @@ async function api(request, env, url) {
   if ((r = p.match(/^\/api\/attempts\/(\d+)$/)) && m === 'GET') {
     const att = await env.DB.prepare('SELECT * FROM pf_attempts WHERE id = ? AND student_id = ?').bind(Number(r[1]), st.id).first();
     need(att, 404, 'Intento no encontrado');
-    const { results } = await env.DB.prepare('SELECT topic, q, options, choice, answer, correct, explain FROM pf_attempt_items WHERE attempt_id = ? ORDER BY id').bind(att.id).all();
+    const { results } = await env.DB.prepare('SELECT topic, q, options, choice, answer, correct, explain, kind, steps FROM pf_attempt_items WHERE attempt_id = ? ORDER BY id').bind(att.id).all();
     const u = C.unisById[att.university];
     const names = Object.fromEntries((u ? allTopics(u) : []).map((t) => [t.id, t.name]));
-    return json({ ...att, items: results.map((x) => ({ ...x, options: safeJson(x.options), topicName: names[x.topic] || null })) });
+    return json({ ...att, items: results.map((x) => ({ ...x, options: safeJson(x.options), steps: safeJson(x.steps), topicName: names[x.topic] || null })) });
   }
   return fail(404, 'No encontrado');
 }
@@ -294,7 +306,8 @@ async function seenCounts(env, studentId) {
 
 // Elige n preguntas de la lección: primero los ejercicios que el estudiante vio menos veces
 // (las plantillas cambian sus datos en cada intento). Un ejercicio con error se salta.
-function pickQuestions(lesson, n, seen = {}) {
+// opts.input = false: solo opción múltiple (simulador tipo examen).
+function pickQuestions(lesson, n, seen = {}, opts = {}) {
   const list = (lesson.exercises || []).map((ex, i) => ({ ex, key: `${lesson.id}#${i}`, r: Math.random() }));
   const out = [];
   for (let round = 0; out.length < n && round < 6; round++) {
@@ -302,9 +315,10 @@ function pickQuestions(lesson, n, seen = {}) {
     for (const x of order) {
       if (out.length >= n) break;
       // En un mismo intento, una pregunta fija no se repite; una plantilla sí (con otros datos).
-      if (round > 0 && x.ex.type === 'fija') continue;
+      if (round > 0 && x.ex.type !== 'plantilla') continue;
       try {
-        const q = makeQuestion(x.ex);
+        const q = makeQuestion(x.ex, opts);
+        if (opts.input === false && q.kind !== 'opcion') continue;
         if (out.some((y) => y.q === q.q)) continue;
         out.push({ ...q, exKey: x.key });
         seen[x.key] = (seen[x.key] || 0) + 1;
@@ -320,9 +334,27 @@ function pickQuestions(lesson, n, seen = {}) {
 async function storeQuestions(env, studentId, qs) {
   const exp = Date.now() + 6 * 3600_000;
   const rows = qs.map((q) => ({ id: randomToken().slice(0, 16), ...q }));
-  if (rows.length) await env.DB.batch(rows.map((q) => env.DB.prepare('INSERT INTO pf_pending_answers (id, student_id, answer, explain, expires_at, q, options, ex_key, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(q.id, studentId, q.answer, q.explain || '', exp, q.q, JSON.stringify(q.options), q.exKey || null, q.topic || null)));
-  return rows.map(({ id, q, options }) => ({ id, q, options }));
+  const meta = (q) => JSON.stringify({ kind: q.kind || 'opcion', num: q.num, tol: q.tol, accept: q.accept, left: q.left, steps: q.steps });
+  if (rows.length) await env.DB.batch(rows.map((q) => env.DB.prepare('INSERT INTO pf_pending_answers (id, student_id, answer, explain, expires_at, q, options, ex_key, topic, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(q.id, studentId, q.answer, q.explain || '', exp, q.q, JSON.stringify(q.options || q.items || q.right || []), q.exKey || null, q.topic || null, meta(q))));
+  return rows.map((q) => ({ id: q.id, ...publicQuestion(q) }));
+}
+
+// Respuesta enviada por el navegador: texto o lista corta de textos.
+function cleanChoice(c) {
+  if (c == null) return null;
+  if (Array.isArray(c)) return c.slice(0, 12).map((x) => (x == null ? null : String(x).slice(0, 200)));
+  return String(c).slice(0, 200);
+}
+
+// Corrige una fila guardada con la respuesta del estudiante.
+function gradeRow(row, choice) {
+  let m = {};
+  try {
+    m = JSON.parse(row.meta || '{}') || {};
+  } catch {}
+  const { correct, shown } = grade({ ...m, answer: row.answer }, choice);
+  return { correct, shown, kind: m.kind || 'opcion', steps: m.steps || null };
 }
 
 // ---------------- registro e ingreso ----------------

@@ -1,7 +1,7 @@
 // Pruebas del motor de ejercicios y del contenido inicial (npm test).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluate, fmt, interpolate, makeQuestion, checkExercise } from '../worker/engine.js';
+import { evaluate, fmt, interpolate, makeQuestion, checkExercise, grade, parseNumber, publicQuestion } from '../worker/engine.js';
 import general from '../worker/defaults/general.js';
 import { utnLessonsForTest } from './helpers.js';
 
@@ -28,7 +28,7 @@ test('formato e interpolación', () => {
 test('plantilla: respuesta correcta entre las opciones', () => {
   const ex = { type: 'plantilla', q: '¿Cuánto es {a} + {b}?', vars: { a: '1..9', b: '1..9' }, answer: 'a+b' };
   for (let i = 0; i < 50; i++) {
-    const q = makeQuestion(ex);
+    const q = makeQuestion(ex, { input: false });
     assert.ok(q.options.includes(q.answer));
     assert.equal(new Set(q.options).size, q.options.length);
     const [, a, b] = q.q.match(/(\d) \+ (\d)/);
@@ -81,4 +81,33 @@ test('lecciones: identificadores únicos y palabras clave extra válidas', async
     const r = adjustUni({ id, name: id });
     for (const s of r.subjects) for (const t of s.units[0].topics) if (t.lesson) assert.ok(ids.includes(t.lesson), `${id}: ${t.lesson}`);
   }
+});
+
+test('interactivos: escribir, completar, ordenar, emparejar y verdadero/falso', () => {
+  const w = makeQuestion({ type: 'plantilla', q: '{a} / 4', vars: { a: '1..9' }, answer: 'a/4', input: 'si' });
+  assert.equal(w.kind, 'escribir');
+  assert.ok(grade(w, String(w.num).replace('.', ',')).correct);
+  assert.ok(!grade(w, String(w.num + 1)).correct);
+  assert.equal(parseNumber(' 2,5 m '), 2.5);
+  assert.equal(makeQuestion({ type: 'plantilla', q: 'x', vars: { a: '1..9' }, answer: 'a' }, { input: false }).kind, 'opcion');
+
+  const c = makeQuestion({ type: 'completar', q: 'La capital es ___.', answers: ['Quito'] });
+  assert.ok(grade(c, ' QUITO ').correct);
+  assert.equal(publicQuestion(c).answer, undefined);
+
+  const o = makeQuestion({ type: 'ordenar', q: 'Ordena', items: ['uno', 'dos', 'tres', 'cuatro'] });
+  assert.notDeepEqual(o.items, ['uno', 'dos', 'tres', 'cuatro']);
+  assert.ok(grade(o, ['uno', 'dos', 'tres', 'cuatro']).correct);
+  assert.ok(!grade(o, o.items).correct);
+
+  const e = makeQuestion({ type: 'emparejar', q: 'Une', pairs: [['H', 'hidrógeno'], ['O', 'oxígeno'], ['N', 'nitrógeno']] });
+  const map = { H: 'hidrógeno', O: 'oxígeno', N: 'nitrógeno' };
+  assert.ok(grade(e, e.left.map((l) => map[l])).correct);
+  assert.ok(!grade(e, [...e.left].reverse().map((l) => map[l])).correct || e.left.length === 1);
+
+  const v = makeQuestion({ type: 'vf', q: 'El agua hierve a 100 °C al nivel del mar.', answer: true });
+  assert.deepEqual(v.options, ['Verdadero', 'Falso']);
+  assert.ok(grade(v, 'Verdadero').correct);
+  assert.ok(checkExercise({ type: 'ordenar', q: 'x', items: ['a', 'b'] }));
+  assert.ok(checkExercise({ type: 'completar', q: 'sin espacio', answers: ['a'] }));
 });

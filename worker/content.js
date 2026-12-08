@@ -13,10 +13,16 @@ export async function ensureSeed(env) {
   const row = await env.DB.prepare("SELECT published FROM pf_content WHERE key = 'meta:seed'").first();
   if (!row || Number(row.published) < SEED_VERSION) {
     const now = Date.now();
-    const docs = buildDefaults();
+    // Lo que el equipo borró desde el panel no se vuelve a crear.
+    const { results: gone } = await env.DB.prepare("SELECT key FROM pf_content WHERE key LIKE 'deleted:%'").all();
+    const deleted = new Set(gone.map((r) => r.key.slice(8)));
+    const docs = buildDefaults().filter((d) => !deleted.has(d.key));
     const stmts = docs.map((d) => {
       const v = JSON.stringify(d.value);
-      return env.DB.prepare('INSERT OR IGNORE INTO pf_content (key, kind, title, draft, published, updated_at, updated_by, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      // Los documentos que solo cargó el sistema (nadie los editó en el panel) se actualizan con la versión nueva.
+      return env.DB.prepare(`INSERT INTO pf_content (key, kind, title, draft, published, updated_at, updated_by, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(key) DO UPDATE SET title = excluded.title, draft = excluded.draft, published = excluded.published, updated_at = excluded.updated_at, published_at = excluded.published_at
+        WHERE pf_content.updated_by = 'sistema' AND pf_content.draft = pf_content.published`)
         .bind(d.key, d.kind, d.title, v, v, now, 'sistema', now);
     });
     // Campos nuevos del documento General (p. ej. los términos) se agregan si aún no existen.

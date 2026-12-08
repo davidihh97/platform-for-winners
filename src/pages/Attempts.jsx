@@ -2,6 +2,7 @@
 // al abrir uno se ve cada pregunta, qué respondió, la respuesta correcta y cómo resolverla.
 import React, { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
+import { Steps } from './Quiz.jsx';
 
 const KIND = { evaluacion: 'Evaluación', ejercicio: 'Práctica', simulador: 'Simulador' };
 const when = (ms) => new Date(ms).toLocaleString('es-EC', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -54,7 +55,7 @@ export default function Attempts({ university, topic, passScore = 70 }) {
                           </>
                         )}
                       </p>
-                      {x.explain && <p className="explain">{x.explain}</p>}
+                      {(x.explain || x.steps?.length) && <div className="explain">{x.explain}<Steps steps={x.steps} /></div>}
                     </div>
                   ))}
                   {onlyWrong && open.items.every((x) => x.correct) && <p className="mute">¡No tuviste errores en este intento!</p>}

@@ -13,5 +13,6 @@ export async function utnLessonsForTest() {
   out.push(...g.default);
   const c = await import('../worker/defaults/comun/index.js');
   out.push(...c.commonLessons);
-  return out;
+  const x = await import('../worker/defaults/extra/index.js');
+  return out.map(x.applyExtra);
 }
