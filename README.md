@@ -27,11 +27,23 @@ platform.forwinnersec.com  (este repositorio: Worker + app React)          admin
 
 1. Al registrarse, el estudiante recibe una orden de **$50** (precio editable) con un **código** (`FW` + 5 caracteres) para el concepto.
 2. Transfiere y envía el comprobante **por WhatsApp** o lo sube en la pantalla de pago (la orden pasa a «revisar»).
-3. En **admin.forwinnersec.com → Plataforma → Pagos** aparece la notificación (contador en el menú y aviso del navegador). Se compara con el estado de cuenta (o el correo del banco que llega a pagos@forwinnersec.com → Gmail) y se pulsa **Activar**: el acceso queda activo por `accessDays` días. **Rechazar** pide un motivo que el estudiante ve en su pantalla.
+3. Antes de enviar el comprobante (por WhatsApp o en la pantalla) el estudiante debe marcar que **acepta los Términos y condiciones** y el aviso de **compra definitiva sin reembolsos**; el mensaje de WhatsApp incluye esa aceptación.
+4. En **admin.forwinnersec.com → Plataforma → Pagos** aparece la notificación (contador en el menú y aviso del navegador). Se compara con el estado de cuenta (o el correo del banco que llega a pagos@forwinnersec.com → Gmail) y se pulsa **Activar**: el acceso queda activo por `accessDays` días. **Rechazar** pide un motivo que el estudiante ve en su pantalla.
+
+## Términos y condiciones (sin reembolsos)
+
+- Texto en `general.legal` (versión, introducción y secciones; `{precio}` y `{dias}` se reemplazan). Se edita en **Editor → General → Términos y condiciones**; la página pública es `/terminos`.
+- Se aceptan al **registrarse** y al **enviar el comprobante**. Se guardan la versión y la fecha en `pf_students` y en la orden (`pf_orders`), y el panel de Pagos muestra «Términos v… ✓».
+- Si se publica una **versión nueva** («Nueva versión» en el editor), cada estudiante debe aceptarla en su próximo ingreso antes de seguir usando la plataforma (la API responde 428 hasta que acepte).
+- El texto declara que la compra es definitiva y que no hay reembolsos por no aprobar el examen, por creer que el curso no ayudó lo suficiente ni por no usarlo; mantiene solo las devoluciones que la ley no permite renunciar (pago duplicado o en exceso, o acceso que no se pudo activar por causa nuestra). Conviene que lo revise un abogado en Ecuador (LODC, LOPDP).
 
 ## Evaluación de cada tema
 
-Cada tema tiene cuatro pestañas: **Teoría**, **Práctica** (libre, con la explicación al calificar), **Evaluación** y **Mis intentos**.
+Cada tema tiene cuatro pestañas: **Teoría**, **Práctica**, **Evaluación** y **Mis intentos**.
+
+- **Teoría** por partes: cada subtítulo es una parte, con índice, «Parte X de N», anterior/siguiente y preguntas **Comprueba** con respuesta inmediata. Las partes leídas se marcan con ✓ (se recuerdan en el navegador).
+- **Práctica** interactiva: cada pregunta se comprueba al instante (`/api/check-one`; la primera respuesta queda fija), con **pista** y **solución paso a paso**. No cuenta para dominar el tema.
+- Tipos de pregunta: opción múltiple, **escribir el número** (acepta coma o punto y una tolerancia), **completar** la palabra, **ordenar** (↑↓) y **emparejar**; también verdadero o falso.
 
 - La evaluación trae `evalQuestions` preguntas (10 por defecto), eligiendo primero los ejercicios que el estudiante **vio menos veces**; en un mismo intento no se repite una pregunta y las plantillas cambian sus datos.
 - Con `passScore` % o más (70 por defecto) el tema queda **dominado** (✓ en el temario). No bloquea: el estudiante puede ir al tema que quiera, y se le sugiere el siguiente.
@@ -44,13 +56,20 @@ Todo el contenido vive en la tabla `pf_content` como documentos JSON con **borra
 
 - `general`: precio, días de acceso, WhatsApp, **banco** (nombre, tipo, número, titular, RUC) y todos los textos de ingreso, registro, pago y listado.
 - `uni:<id>`: datos del examen, facultades (materias que evalúa cada una), temario materia → unidad → tema (cada tema puede apuntar a una lección) y si se muestra.
-- `lesson:<id>`: título, materia, palabras clave (para usarla en temas de otras universidades), teoría en bloques (`h`, `p`, `ex`, `tip`, `list`, `formula`) y ejercicios.
+- `lesson:<id>`: título, materia, palabras clave (para usarla en temas de otras universidades), teoría en bloques (`h`, `p`, `ex`, `tip`, `list`, `formula` y `check`: pregunta de comprobación cuya primera opción es la correcta) y ejercicios.
 
 Ejercicios (`worker/engine.js`, copiado igual en el panel para la vista previa):
 - **fija**: pregunta y opciones; la primera es la correcta (se barajan al mostrar).
-- **plantilla**: datos al azar. `vars` (`'1..9'`, `'0.5..3:0.5'`, `'2,3,5'`, `'=a*b'`), `answer` (expresión), `wrong` (distractores), `where` (condición), `decimals`, `unit`. En el texto: `{a}`, `{=a*b}`, `{+b}` (con signo), `{*a}` (coeficiente), `{(b)}` (paréntesis si es negativo).
+- **vf**: verdadero o falso (`answer: true/false`).
+- **completar**: el espacio se marca con `___`; `answers` son las respuestas aceptadas (sin importar tildes ni mayúsculas); `wrong` opcional para la versión de opción múltiple.
+- **ordenar**: `items` en el orden correcto (se muestran mezclados).
+- **emparejar**: `pairs` [izquierda, derecha]; las de la derecha no pueden repetirse.
+- Todos admiten `hint` (pista) y `steps` (solución paso a paso; en las plantillas usan los mismos `{…}`).
+- **plantilla**: datos al azar. `input`: `auto` (a veces pide escribir el número), `si` o `no`. `vars` (`'1..9'`, `'0.5..3:0.5'`, `'2,3,5'`, `'=a*b'`), `answer` (expresión), `wrong` (distractores), `where` (condición), `decimals`, `unit`. En el texto: `{a}`, `{=a*b}`, `{+b}` (con signo), `{*a}` (coeficiente), `{(b)}` (paréntesis si es negativo).
 
-Contenido inicial (`worker/defaults/`): se carga solo la primera vez (nunca pisa lo editado). **UTN** completa: 8 materias (Matemática, Física, Química, Biología, Anatomía, Lenguaje, Estadística, Emprendimiento), 46 lecciones y ~390 ejercicios, con sus 4 grupos de facultades. Las lecciones también aparecen en temas parecidos de otras universidades por palabras clave.
+Contenido inicial (`worker/defaults/`): se carga solo la primera vez (nunca pisa lo editado). **UTN** completa: 8 materias (Matemática, Física, Química, Biología, Anatomía, Lenguaje, Estadística, Emprendimiento) y 46 lecciones, con sus 4 grupos de facultades.
+
+**Ampliaciones** (`worker/defaults/extra/`): cada una de las 85 lecciones tiene partes nuevas de teoría, preguntas «Comprueba» y ejercicios interactivos, además de pistas y soluciones paso a paso para ejercicios existentes (`patch`). En total: ~580 partes de teoría, 170 comprobaciones y ~1340 ejercicios (antes 626), de ellos 192 V/F, 108 completar, 135 emparejar, 94 ordenar y 331 plantillas con datos al azar. Para agregar un archivo nuevo, inclúyelo en `ALL` de `extra/index.js`. Las lecciones también aparecen en temas parecidos de otras universidades por palabras clave.
 
 **Lecciones comunes** (`worker/defaults/comun/`, ~300 ejercicios): razonamiento numérico, lógico, abstracto y verbal, atención y concentración, historia y geografía del Ecuador, historia universal, ciudadanía, filosofía y ética, literatura, gramática, geometría, trigonometría, exponentes y logaritmos, inglés básico y computación. Una lección se reutiliza en cualquier universidad cuyo tema contenga una de sus palabras clave (`EXTRA_KEYWORDS` agrega palabras a las lecciones de la UTN para temas equivalentes). Con esto ~89 % de los temas de las demás universidades tienen clase; los que quedan son pruebas específicas (aptitud física, música, artes, kichwa/shuar, vocación docente) y se ven como «Próximamente».
 
@@ -58,7 +77,7 @@ Contenido inicial (`worker/defaults/`): se carga solo la primera vez (nunca pisa
 
 Para agregar o quitar universidades y clases: Editor → «Nuevo documento» (en blanco o copiando otro) y «Eliminar». Un tema sin lección asignada busca una por palabras clave; si no encuentra, se muestra como «Próximamente».
 
-Nota: la carga inicial solo inserta documentos que no existen. Si ya cargaste una versión anterior en una base local, borra las filas `uni:*` de `pf_content` (o toda la tabla) para recibir el temario actualizado.
+Carga del contenido: al subir `SEED_VERSION` (`worker/defaults/index.js`) se agregan los documentos nuevos y se **actualizan solo los que nadie editó** desde el panel (los que siguen con `updated_by = 'sistema'` y sin borrador pendiente). Lo editado o eliminado desde el panel se respeta: al eliminar se guarda una marca `deleted:<clave>` para que no vuelva a aparecer.
 
 ## Protección del contenido (capturas y grabación)
 
@@ -92,4 +111,4 @@ npx vite build && npx wrangler dev --port 8789   # app + API en http://localhost
 
 ## Base de datos (tablas pf_*)
 
-`pf_students`, `pf_sessions`, `pf_orders`, `pf_attempts`, `pf_pending_answers` (`0001`), `pf_content`, `pf_content_history` (`0002`), `pf_attempt_items` (`0003`). `pf_bank_emails` queda de la versión con lectura automática de correos. Las migraciones de este repositorio se anotan en su propia tabla (`platform_migrations`) para no mezclarse con las de la web.
+`pf_students`, `pf_sessions`, `pf_orders`, `pf_attempts`, `pf_pending_answers` (`0001`), `pf_content`, `pf_content_history` (`0002`), `pf_attempt_items` (`0003`), aceptación de términos en `pf_students` y `pf_orders` (`0004`), respuestas comprobadas y pasos (`0005`). `pf_bank_emails` queda de la versión con lectura automática de correos. Las migraciones de este repositorio se anotan en su propia tabla (`platform_migrations`) para no mezclarse con las de la web.

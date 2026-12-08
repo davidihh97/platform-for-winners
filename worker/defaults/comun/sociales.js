@@ -26,7 +26,7 @@ export default [
 
   L('soc-geografia', 'Geografía del Ecuador y del mundo', 'Ciencias Sociales', [
     H('Ecuador'),
-    LI('Cuatro regiones naturales: Costa, Sierra, Amazonía y Región Insular (Galápagos).', '24 provincias. Capital: Quito. Ciudad más poblada: Guayaquil.', 'El volcán Chimborazo (6 263 m) es el punto más alejado del centro de la Tierra; el Cotopaxi es uno de los volcanes activos más altos.', 'Ríos importantes: Guayas (Costa), Napo y Pastaza (Amazonía, cuenca del Amazonas).', 'La línea ecuatorial (latitud 0°) atraviesa el país al norte de Quito.'),
+    LI('Cuatro regiones naturales: Costa, Sierra, Amazonía y Región Insular (Galápagos).', '24 provincias. Capital: Quito. Según el Censo 2022 del INEC, Quito es la ciudad más poblada, seguida muy de cerca por Guayaquil.', 'El volcán Chimborazo (6 263 m) es el punto más alejado del centro de la Tierra; el Cotopaxi es uno de los volcanes activos más altos.', 'Ríos importantes: Guayas (Costa), Napo y Pastaza (Amazonía, cuenca del Amazonas).', 'La línea ecuatorial (latitud 0°) atraviesa el país al norte de Quito.'),
     H('El mundo'),
     LI('Continentes: América, Europa, Asia, África, Oceanía y Antártida.', 'Océanos: Pacífico (el más grande), Atlántico, Índico, Ártico y Antártico.', 'Río más largo: Nilo o Amazonas (según la medición); el más caudaloso: Amazonas.', 'Paralelos (latitud) miden distancia al Ecuador; meridianos (longitud) al meridiano de Greenwich.'),
     TIP('Relaciona cada provincia con su capital: Manabí–Portoviejo, Chimborazo–Riobamba, Imbabura–Ibarra, El Oro–Machala, Tungurahua–Ambato.'),

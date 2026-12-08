@@ -1,6 +1,7 @@
 // Datos iniciales de la plataforma. Se cargan UNA vez en la base (tabla pf_content);
 // después todo se edita desde el panel admin. Cambiar este archivo no pisa lo ya editado:
-// para agregar contenido nuevo desde el código, sube SEED_VERSION (solo se agregan claves que no existan).
+// para agregar contenido nuevo desde el código, sube SEED_VERSION: se agregan los documentos nuevos y se
+// actualizan solo los que nadie editó desde el panel (ver worker/content.js).
 import catalog from '../data/catalog.json';
 import general from './general.js';
 import generic from './lessons-generic.js';
@@ -15,9 +16,10 @@ import utnEmp from './utn/emprendimiento.js';
 import { commonLessons, EXTRA_KEYWORDS, adjustUni } from './comun/index.js';
 import { applyExtra } from './extra/index.js';
 
-// 1: UTN. 2: lecciones comunes y temarios de referencia. 3: términos. 4: clases ampliadas e interactivas.
+// 1: UTN. 2: lecciones comunes y temarios de referencia. 3: términos. 4: clases interactivas (Matemática UTN).
+// 5: todas las clases revisadas y ampliadas (worker/defaults/extra/).
 // Al subir la versión se agregan los documentos nuevos y se actualizan los que nadie editó desde el panel.
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 
 const UTN_SUBJECTS = [
   ['mat', 'Matemática', utnMat],
