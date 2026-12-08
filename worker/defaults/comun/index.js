@@ -52,6 +52,7 @@ export const EXTRA_KEYWORDS = {
 
 // Temario de referencia para universidades que no publicaron un desglose oficial.
 // Sigue la estructura de las pruebas de razonamiento de las universidades públicas del Ecuador.
+// Un tema puede ser un texto (se busca la lección por palabras clave) o [texto, id de lección].
 const AREAS = {
   verbal: ['Razonamiento Verbal', ['Sinónimos y antónimos', 'Oraciones incompletas y precisión semántica', 'Término excluido y categorización', 'Analogías', 'Interpretación de refranes', 'Comprensión lectora']],
   numerico: ['Razonamiento Numérico', ['Operaciones básicas y manejo de símbolos', 'Fracciones y decimales', 'Porcentajes', 'Razones y proporciones', 'Comprensión y análisis de problemas matemáticos', 'Análisis de datos']],
@@ -59,18 +60,28 @@ const AREAS = {
   abstracto: ['Razonamiento Abstracto', ['Secuencias y patrones gráficos', 'Rotación de figuras y dominós']],
   atencion: ['Atención y Concentración', ['Atención y concentración: discriminación visual']],
   sociales: ['Cultura e interculturalidad', ['Pueblos y nacionalidades, ciudadanía y derechos', 'Historia del Ecuador']],
+  identidad: ['Identidad social y nacional', ['Historia del Ecuador', 'Geografía del Ecuador', 'Pueblos y nacionalidades, símbolos patrios y ciudadanía']],
+  // UTELVT: desglose publicado en su página de temarios de admisión.
+  utelvtVerbal: ['Razonamiento Verbal', [['Comunicación oral: debate, conversación y declamación', 'len-oratoria'], ['Textos expositivos, de opinión y argumentativos', 'len-produccion-ensayo'], ['Vicios del lenguaje, metaplasmos y puntuación', 'len-gramatica-basica'], ['Escritura académica: lectura, resumen y párrafo', 'len-lectura-critica'], ['Sinónimos y antónimos', 'rv-sinonimos-antonimos']]],
+  utelvtNumerico: ['Razonamiento Numérico', [['Números reales, potencias, raíces y operaciones combinadas', 'mat-numeros-reales'], ['Intervalos, conjuntos, valor absoluto y distancia', 'rl-conjuntos'], ['Ecuaciones lineales, cuadráticas y sistemas', 'mat-ecuaciones-inecuaciones'], ['Circunferencia, parábola, elipse e hipérbola', 'mat-geometria-analitica-integrales'], ['Funciones y tipos de correspondencia', 'mat-funciones'], ['Funciones exponenciales y logarítmicas', 'mat-exp-log'], ['Matrices y determinantes', 'mat-matrices-progresiones'], ['Trigonometría y triángulos rectángulos', 'mat-trigonometria']]],
+  utelvtLogico: ['Razonamiento Lógico', [['Series verbales y numéricas', 'rl-series-numericas'], ['Series de letras', 'rl-series-alfa'], ['Reconocimiento de patrones', 'ra-patrones'], ['Ordenamiento y relaciones', 'rl-ordenamiento']]],
+  utelvtAtencion: ['Atención y Concentración', [['Percepción, discriminación visual y memoria visual', 'at-atencion']]],
+  // Amawtay Wasi: la evaluación aborda interculturalidad y plurinacionalidad.
+  intercultural: ['Interculturalidad', [['Diversidad cultural y lingüística del Ecuador', 'soc-ciudadania'], ['Identidad cultural y saberes de los pueblos', 'soc-historia-ecuador']]],
+  plurinacional: ['Plurinacionalidad', [['Pueblos y nacionalidades del Ecuador', 'soc-historia-ecuador'], ['Interculturalidad y plurinacionalidad: diferencias', 'soc-ciudadania'], ['Derechos colectivos y participación', 'soc-ciudadania']]],
 };
+const NOTE_REF = 'Temario de referencia: la institución no publicó un desglose oficial de temas. Se basa en las pruebas de razonamiento de las universidades públicas del Ecuador; revisa la convocatoria oficial y ajusta desde el panel cuando se publique.';
+const NOTE_AREAS = 'Las áreas son las que publicó la institución; el desglose de subtemas aún no está confirmado oficialmente. Revisa la convocatoria y ajusta desde el panel.';
 const REFERENCE = {
-  institutos: { areas: ['numerico', 'verbal', 'abstracto'], exam: 'Razonamientos', format: '40 preguntas de razonamiento numérico, verbal y abstracto (prueba para institutos públicos).' },
-  upec: { areas: ['verbal', 'numerico', 'logico', 'abstracto', 'atencion'] },
-  unesum: { areas: ['verbal', 'numerico', 'logico', 'abstracto'] },
-  utelvt: { areas: ['verbal', 'numerico', 'logico', 'abstracto'] },
-  utb: { areas: ['verbal', 'numerico', 'logico', 'abstracto'] },
-  utmach: { areas: ['logico', 'numerico', 'verbal', 'abstracto'] },
-  uteq: { areas: ['verbal', 'numerico', 'logico', 'abstracto'], keep: true },
-  uinpiaw: { areas: ['verbal', 'numerico', 'logico', 'sociales'] },
+  institutos: { areas: ['numerico', 'verbal', 'logico', 'abstracto'], exam: 'Razonamientos', format: '40 preguntas de razonamiento numérico, verbal y lógico-abstracto (prueba para institutos públicos).', officialSyllabus: 'https://admision.educacion.gob.ec/' },
+  upec: { areas: ['verbal', 'numerico', 'logico', 'abstracto', 'atencion'], officialSyllabus: 'https://upec.edu.ec/index.php/boletin-016-2026/', note: NOTE_AREAS },
+  unesum: { areas: ['verbal', 'numerico', 'logico', 'abstracto', 'atencion'], officialSyllabus: 'https://admision.unesum.edu.ec/info' },
+  utelvt: { areas: ['utelvtVerbal', 'utelvtNumerico', 'utelvtLogico', 'utelvtAtencion'], officialSyllabus: 'https://utelvt.edu.ec/admision/temarios/', note: 'Temario publicado por la UTELVT en su página de temarios de admisión.' },
+  utb: { areas: ['verbal', 'numerico', 'logico', 'abstracto', 'atencion', 'identidad'], officialSyllabus: 'https://admision.utb.edu.ec/' },
+  utmach: { areas: ['logico', 'numerico', 'verbal', 'abstracto'], format: '50 preguntas en 50 minutos, cuatro opciones y una correcta. Nota de postulación: 50 % prueba y 50 % antecedentes académicos.', officialSyllabus: 'https://www.utmachala.edu.ec/archivos/filesportal/2026/Reglamentos/REGLAMENTO_ADMISION_Y_NIVELACION_DE_GRADO_UNIVERSIDAD_TECNICA_DE_MACHALA%20_%2809demarzode2026%29.pdf', note: 'Áreas y formato según el Reglamento de Admisión y Nivelación de la UTMACH (marzo de 2026). El reglamento no detalla subtemas: se usa el temario de referencia de razonamiento.' },
+  uteq: { areas: ['verbal', 'numerico', 'logico', 'abstracto'], keep: true, officialSyllabus: 'https://www.uteq.edu.ec/admision/evaluacion-por-competencias-generales-especificas' },
+  uinpiaw: { areas: ['intercultural', 'plurinacional'], officialSyllabus: 'https://uaw.edu.ec/proceso-de-admision/', note: NOTE_AREAS },
 };
-const REF_NOTE = 'Temario de referencia: la institución no publicó un desglose oficial de temas. Se basa en las pruebas de razonamiento de las universidades públicas del Ecuador; revisa la convocatoria oficial y ajusta desde el panel cuando se publique.';
 
 export function adjustUni(u) {
   // «Facultades» sin materias son en realidad descripciones de áreas: pasan al campo areas.
@@ -81,13 +92,15 @@ export function adjustUni(u) {
   if (!ref) return u;
   const subjects = ref.areas.map((k) => {
     const [name, topics] = AREAS[k];
-    return { id: k, name, units: [{ name, topics: topics.map((t, i) => ({ id: `${k}-${i + 1}`, name: t })) }] };
+    const id = k.replace(/^utelvt/, '').toLowerCase();
+    return { id, name, units: [{ name, topics: topics.map((t, i) => (Array.isArray(t) ? { id: `${id}-${i + 1}`, name: t[0], lesson: t[1] } : { id: `${id}-${i + 1}`, name: t })) }] };
   });
   return {
     ...u,
     exam: ref.exam || u.exam,
     format: ref.format || u.format,
-    note: [u.note, REF_NOTE].filter(Boolean).join(' '),
+    officialSyllabus: u.officialSyllabus || ref.officialSyllabus || '',
+    note: [u.note, ref.note || NOTE_REF].filter(Boolean).join(' '),
     subjects: ref.keep ? [...(u.subjects || []).filter((s) => !/contenidos|habilidades sociales/i.test(s.name)), ...subjects] : subjects,
   };
 }

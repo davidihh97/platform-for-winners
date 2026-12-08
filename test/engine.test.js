@@ -76,4 +76,9 @@ test('lecciones: identificadores únicos y palabras clave extra válidas', async
   assert.equal(u.faculties.length, 0);
   assert.equal(u.areas[0].name, 'Área');
   assert.ok(u.subjects.length >= 4);
+  // Las lecciones asignadas directamente en los temarios de referencia existen.
+  for (const id of ['utelvt', 'uinpiaw', 'utb', 'utmach', 'institutos', 'upec', 'unesum', 'uteq']) {
+    const r = adjustUni({ id, name: id });
+    for (const s of r.subjects) for (const t of s.units[0].topics) if (t.lesson) assert.ok(ids.includes(t.lesson), `${id}: ${t.lesson}`);
+  }
 });
