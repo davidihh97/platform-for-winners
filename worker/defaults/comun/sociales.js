@@ -1,0 +1,103 @@
+// Ciencias Sociales (BGU): historia del Ecuador y universal, geografía, ciudadanía, filosofía y ética.
+import { H, P, EX, TIP, LI, F, L } from '../dsl.js';
+
+export default [
+  L('soc-historia-ecuador', 'Historia del Ecuador: de los pueblos originarios a la República', 'Ciencias Sociales', [
+    H('Época aborigen'),
+    P('Periodos: Precerámico (cazadores y recolectores, El Inga), Formativo (Valdivia, Machalilla, Chorrera: primera cerámica y agricultura), Desarrollo Regional (Bahía, Jama-Coaque, La Tolita, Guangala) e Integración (Manteño-Huancavilca, Cara, Puruhá, Cañari). Valdivia tiene una de las cerámicas más antiguas de América.'),
+    H('Incas y conquista'),
+    P('Los incas conquistaron el territorio a fines del siglo XV (Túpac Yupanqui, Huayna Cápac). Tras la guerra entre Huáscar y Atahualpa, los españoles capturaron a Atahualpa en Cajamarca (1532). Sebastián de Benalcázar fundó San Francisco de Quito en 1534; Rumiñahui resistió la conquista.'),
+    H('Colonia (Real Audiencia de Quito, 1563)'),
+    LI('Instituciones económicas: encomienda (indígenas entregados a un español que cobraba tributo), mita (trabajo obligatorio por turnos), obraje (talleres textiles), concertaje (endeudamiento del indígena con la hacienda).', 'Arte: Escuela Quiteña (Caspicara, Bernardo de Legarda, Miguel de Santiago); arte barroco y sincretismo religioso.', 'Eugenio Espejo: precursor de la independencia, publicó «Primicias de la Cultura de Quito» (1792).'),
+    H('Independencia y República'),
+    LI('10 de agosto de 1809: Primer Grito de la Independencia en Quito.', '9 de octubre de 1820: independencia de Guayaquil.', '24 de mayo de 1822: Batalla del Pichincha (Antonio José de Sucre).', '1822–1830: el territorio forma parte de la Gran Colombia.', '1830: nace el Estado del Ecuador; primer presidente Juan José Flores.', '1895: Revolución Liberal de Eloy Alfaro (laicismo, ferrocarril Guayaquil–Quito, educación laica).'),
+    TIP('Memoriza fechas clave con su hecho: 1809, 1820, 1822, 1830, 1895 aparecen en casi todas las pruebas de Ciencias Sociales.'),
+  ], [
+    F('¿Qué cultura aborigen ecuatoriana es reconocida por una de las cerámicas más antiguas de América?', ['Valdivia', 'Manteña', 'Cañari', 'Puruhá'], 'Valdivia pertenece al periodo Formativo (aprox. 3500 a. C.).'),
+    F('¿En qué fecha se produjo el Primer Grito de la Independencia?', ['10 de agosto de 1809', '24 de mayo de 1822', '9 de octubre de 1820', '13 de mayo de 1830'], 'El 10 de agosto de 1809 los criollos quiteños formaron la Junta Soberana.'),
+    F('La Batalla del Pichincha (1822) fue dirigida por:', ['Antonio José de Sucre', 'Simón Bolívar', 'Eloy Alfaro', 'Juan José Flores'], 'Sucre venció a los realistas el 24 de mayo de 1822.'),
+    F('¿Quién fue el primer presidente del Ecuador?', ['Juan José Flores', 'Vicente Rocafuerte', 'Gabriel García Moreno', 'Eloy Alfaro'], 'Flores gobernó desde 1830.'),
+    F('El trabajo obligatorio y por turnos que los indígenas debían cumplir en la Colonia se llamaba:', ['mita', 'encomienda', 'obraje', 'diezmo'], 'La mita era un sistema de trabajo rotativo obligatorio.'),
+    F('¿Qué personaje es considerado precursor de la independencia y fundó el primer periódico de Quito?', ['Eugenio Espejo', 'Juan Montalvo', 'Manuela Sáenz', 'José Joaquín de Olmedo'], 'Espejo publicó «Primicias de la Cultura de Quito» en 1792.'),
+    F('La Revolución Liberal de 1895 fue liderada por:', ['Eloy Alfaro', 'Gabriel García Moreno', 'José María Velasco Ibarra', 'Vicente Rocafuerte'], 'Alfaro impulsó el laicismo y el ferrocarril.'),
+    F('¿Qué artista es representativo de la Escuela Quiteña?', ['Caspicara', 'Oswaldo Guayasamín', 'Eduardo Kingman', 'Camilo Egas'], 'Caspicara fue un escultor indígena del siglo XVIII.'),
+    F('¿Quién capturó a Atahualpa en Cajamarca en 1532?', ['Francisco Pizarro', 'Sebastián de Benalcázar', 'Diego de Almagro', 'Hernán Cortés'], 'Pizarro capturó al inca en Cajamarca.'),
+  ], ['historia del ecuador', 'historia politica del ecuador', 'culturas precolombinas', 'culturas nativas de america', 'sistema colonial', 'encomienda', 'mestizaje', 'arte colonial', 'arte barroco', 'independen', 'culturas andinas', 'historia de america', 'historia latinoamericana', 'america latina', 'identidad latinoamericana']),
+
+  L('soc-geografia', 'Geografía del Ecuador y del mundo', 'Ciencias Sociales', [
+    H('Ecuador'),
+    LI('Cuatro regiones naturales: Costa, Sierra, Amazonía y Región Insular (Galápagos).', '24 provincias. Capital: Quito. Según el Censo 2022 del INEC, Quito es la ciudad más poblada, seguida muy de cerca por Guayaquil.', 'El volcán Chimborazo (6 263 m) es el punto más alejado del centro de la Tierra; el Cotopaxi es uno de los volcanes activos más altos.', 'Ríos importantes: Guayas (Costa), Napo y Pastaza (Amazonía, cuenca del Amazonas).', 'La línea ecuatorial (latitud 0°) atraviesa el país al norte de Quito.'),
+    H('El mundo'),
+    LI('Continentes: América, Europa, Asia, África, Oceanía y Antártida.', 'Océanos: Pacífico (el más grande), Atlántico, Índico, Ártico y Antártico.', 'Río más largo: Nilo o Amazonas (según la medición); el más caudaloso: Amazonas.', 'Paralelos (latitud) miden distancia al Ecuador; meridianos (longitud) al meridiano de Greenwich.'),
+    TIP('Relaciona cada provincia con su capital: Manabí–Portoviejo, Chimborazo–Riobamba, Imbabura–Ibarra, El Oro–Machala, Tungurahua–Ambato.'),
+  ], [
+    F('¿Cuántas provincias tiene el Ecuador?', ['24', '22', '23', '25'], 'Ecuador tiene 24 provincias.'),
+    F('¿Cuál es la capital de la provincia de Manabí?', ['Portoviejo', 'Manta', 'Chone', 'Jipijapa'], 'Portoviejo es la capital de Manabí.'),
+    F('¿Cuál es la capital de Chimborazo?', ['Riobamba', 'Ambato', 'Guaranda', 'Latacunga'], 'Riobamba.'),
+    F('¿Cuál es la capital de Imbabura?', ['Ibarra', 'Otavalo', 'Tulcán', 'Cotacachi'], 'Ibarra.'),
+    F('¿Cuál es el océano más grande del mundo?', ['Pacífico', 'Atlántico', 'Índico', 'Ártico'], 'El Pacífico cubre cerca de un tercio de la superficie terrestre.'),
+    F('Las islas Galápagos forman la región:', ['Insular', 'Litoral', 'Interandina', 'Oriental'], 'Es la Región Insular del Ecuador.'),
+    F('Las líneas imaginarias que van de polo a polo se llaman:', ['meridianos', 'paralelos', 'trópicos', 'círculos polares'], 'Los meridianos miden la longitud.'),
+    F('¿Qué río es el más caudaloso del mundo?', ['Amazonas', 'Nilo', 'Misisipi', 'Yangtsé'], 'El Amazonas lleva más agua que cualquier otro río.'),
+    F('¿Cuál es la capital de El Oro?', ['Machala', 'Santa Rosa', 'Pasaje', 'Huaquillas'], 'Machala.'),
+  ], ['geografia', 'regiones naturales', 'division politica', 'la tierra:', 'continente americano', 'la tierra y el universo']),
+
+  L('soc-ciudadania', 'Ciudadanía, derechos, democracia y Constitución', 'Ciencias Sociales', [
+    H('Estado y Constitución'),
+    P('La Constitución de 2008 (Montecristi) define al Ecuador como un Estado constitucional de derechos y justicia, social, democrático, soberano, independiente, unitario, intercultural, plurinacional y laico.'),
+    LI('Funciones del Estado (5): Ejecutiva, Legislativa (Asamblea Nacional), Judicial, Electoral (CNE y TCE) y de Transparencia y Control Social.', 'Reconoce derechos de la naturaleza (Pacha Mama) y el buen vivir (sumak kawsay).', 'Mecanismos de democracia directa: consulta popular, referéndum, revocatoria del mandato, iniciativa popular normativa.'),
+    H('Derechos humanos'),
+    LI('Primera generación: civiles y políticos (vida, libertad, voto).', 'Segunda: económicos, sociales y culturales (educación, salud, trabajo).', 'Tercera: de los pueblos o solidaridad (paz, ambiente sano, desarrollo).', 'Declaración Universal de los Derechos Humanos: ONU, 10 de diciembre de 1948.'),
+    H('Democracia'),
+    P('Democracia representativa: el pueblo elige representantes. Deliberativa o participativa: la ciudadanía participa en las decisiones. En Ecuador el voto es obligatorio de 18 a 65 años y facultativo de 16 a 18, para mayores de 65, militares, policías y ecuatorianos en el exterior.'),
+    TIP('Recuerda los números: 5 funciones del Estado, Constitución de 2008, voto facultativo desde los 16 años.'),
+  ], [
+    F('¿Cuántas funciones del Estado reconoce la Constitución ecuatoriana de 2008?', ['5', '3', '4', '6'], 'Ejecutiva, Legislativa, Judicial, Electoral y de Transparencia y Control Social.'),
+    F('¿En qué ciudad se redactó la Constitución de 2008?', ['Montecristi', 'Quito', 'Riobamba', 'Ambato'], 'La Asamblea Constituyente sesionó en Montecristi (Manabí).'),
+    F('¿Desde qué edad es facultativo el voto en Ecuador?', ['16 años', '18 años', '15 años', '21 años'], 'El voto es facultativo de 16 a 18 años.'),
+    F('El derecho a la educación y a la salud pertenece a la generación de derechos:', ['segunda', 'primera', 'tercera', 'cuarta'], 'Son derechos económicos, sociales y culturales.'),
+    F('¿Qué mecanismo permite a los ciudadanos dejar sin efecto el mandato de una autoridad elegida?', ['revocatoria del mandato', 'referéndum', 'veto', 'amnistía'], 'La revocatoria del mandato es un mecanismo de democracia directa.'),
+    F('La Declaración Universal de los Derechos Humanos fue adoptada en:', ['1948', '1945', '1789', '1969'], 'La ONU la adoptó el 10 de diciembre de 1948.'),
+    F('Que el Estado sea «laico» significa que:', ['es independiente de cualquier religión', 'prohíbe las religiones', 'tiene una religión oficial', 'lo gobiernan los religiosos'], 'El Estado laico no adopta ni favorece ninguna religión.'),
+    F('Que Ecuador sea «plurinacional» significa que:', ['reconoce la existencia de varias nacionalidades y pueblos', 'tiene varias capitales', 'pertenece a varios países', 'tiene varios presidentes'], 'Reconoce a las nacionalidades y pueblos indígenas, afroecuatorianos y montubios.'),
+  ], ['ciudadania', 'derechos humanos', 'constitucion', 'democracia', 'plurinacional', 'participacion ciudadana', 'estado y democracia', 'simbolos nacionales', 'organismos internacionales', 'diversidad e interculturalidad', 'pueblos y nacionalidades', 'diversidad cultural']),
+
+  L('soc-historia-universal', 'Historia universal', 'Ciencias Sociales', [
+    H('Edad Antigua'),
+    P('Mesopotamia (escritura cuneiforme, Código de Hammurabi), Egipto (faraones, pirámides), Grecia (democracia ateniense, filosofía) y Roma (derecho romano, república e imperio).'),
+    H('Edad Media y Moderna'),
+    P('La Edad Media va de la caída del Imperio romano de Occidente (476) a la caída de Constantinopla (1453) o el descubrimiento de América (1492). En la Edad Moderna destacan el Renacimiento, el Humanismo, la Reforma protestante (Lutero, 1517) y la Contrarreforma.'),
+    H('Edad Contemporánea'),
+    LI('Revolución Francesa (1789): libertad, igualdad, fraternidad.', 'Revolución Industrial (siglo XVIII, Inglaterra): máquina de vapor, fábricas.', 'Ideologías: liberalismo, socialismo, comunismo, nacionalismo.', 'Primera Guerra Mundial (1914–1918) y Segunda (1939–1945).', 'Guerra Fría (1947–1991): EE. UU. contra la URSS; termina con la caída del Muro de Berlín (1989) y la disolución de la URSS (1991).'),
+    TIP('Ubica cada hecho en su siglo: es más fácil descartar opciones por época que memorizar todas las fechas.'),
+  ], [
+    F('¿En qué año comenzó la Revolución Francesa?', ['1789', '1776', '1815', '1848'], 'Con la toma de la Bastilla, el 14 de julio de 1789.'),
+    F('¿Qué civilización creó el Código de Hammurabi?', ['Mesopotamia (Babilonia)', 'Egipto', 'Grecia', 'Roma'], 'Hammurabi fue rey de Babilonia.'),
+    F('La Reforma protestante fue iniciada por:', ['Martín Lutero', 'Juan Calvino', 'Enrique VIII', 'Erasmo de Rotterdam'], 'Lutero publicó sus 95 tesis en 1517.'),
+    F('¿En qué periodo ocurrió la Segunda Guerra Mundial?', ['1939–1945', '1914–1918', '1945–1991', '1929–1933'], 'Comenzó con la invasión de Polonia y terminó en 1945.'),
+    F('La Guerra Fría enfrentó principalmente a:', ['Estados Unidos y la Unión Soviética', 'Alemania y Francia', 'China y Japón', 'Inglaterra y España'], 'Fue un conflicto político e ideológico entre dos bloques.'),
+    F('¿Dónde comenzó la Revolución Industrial?', ['Inglaterra', 'Francia', 'Estados Unidos', 'Alemania'], 'En Inglaterra, en el siglo XVIII.'),
+    F('¿Qué hecho marca el fin de la Edad Antigua?', ['La caída del Imperio romano de Occidente (476)', 'El descubrimiento de América', 'La Revolución Francesa', 'La invención de la escritura'], 'El año 476 se toma como el inicio de la Edad Media.'),
+    F('El Renacimiento se caracterizó por:', ['revalorizar la cultura grecorromana y al ser humano', 'el poder absoluto de la Iglesia', 'la invención de la máquina de vapor', 'el fin de las monarquías'], 'El humanismo puso al ser humano en el centro.'),
+  ], ['historia universal', 'civilizaciones', 'grecia', 'renacimiento', 'guerras mundiales', 'guerra fria', 'ideologias', 'transicion a la modernidad', 'historia social', 'sistemas economicos', 'teorias y sistemas economicos', 'movimientos sociales', 'sociedad y politica']),
+
+  L('soc-filosofia-etica', 'Filosofía, ética y bioética', 'Ciencias Sociales', [
+    H('Filosofía'),
+    P('La filosofía nace en Grecia (siglo VI a. C.) cuando se buscan explicaciones racionales (logos) en lugar de míticas (mythos). Tales de Mileto es considerado el primer filósofo.'),
+    LI('Sócrates: «Solo sé que no sé nada»; método mayéutica.', 'Platón: teoría de las ideas; la Academia.', 'Aristóteles: lógica (silogismo), ética de la virtud; el Liceo.', 'Descartes: «Pienso, luego existo» (racionalismo).', 'Kant: imperativo categórico (ética del deber).'),
+    H('Ética y moral'),
+    P('La moral es el conjunto de normas y costumbres que guían la conducta de un grupo; la ética es la reflexión filosófica sobre esas normas. La ética profesional se expresa en códigos de conducta (responsabilidad, honestidad, confidencialidad).'),
+    H('Bioética'),
+    LI('Autonomía: respetar las decisiones informadas del paciente (consentimiento informado).', 'Beneficencia: actuar por el bien del paciente.', 'No maleficencia: no causar daño («primum non nocere»).', 'Justicia: distribuir los recursos de forma equitativa.'),
+    TIP('En preguntas de ética aplicada, la respuesta correcta suele respetar la ley, la dignidad de las personas y la honestidad, aunque sea la opción menos cómoda.'),
+  ], [
+    F('¿Quién es considerado el primer filósofo de Occidente?', ['Tales de Mileto', 'Sócrates', 'Platón', 'Aristóteles'], 'Tales buscó un principio natural (el agua) para explicar el mundo.'),
+    F('«Pienso, luego existo» es una frase de:', ['René Descartes', 'Immanuel Kant', 'Platón', 'Friedrich Nietzsche'], 'Descartes, padre del racionalismo moderno.'),
+    F('¿Qué principio de la bioética exige el consentimiento informado del paciente?', ['autonomía', 'beneficencia', 'justicia', 'no maleficencia'], 'Respetar la autonomía es respetar las decisiones informadas del paciente.'),
+    F('«Primum non nocere» (lo primero es no dañar) corresponde al principio de:', ['no maleficencia', 'autonomía', 'justicia', 'beneficencia'], 'No causar daño al paciente.'),
+    F('La diferencia entre ética y moral es que la ética:', ['reflexiona filosóficamente sobre las normas morales', 'es un conjunto de leyes', 'solo se aplica a los médicos', 'es lo mismo que la religión'], 'La moral son las normas; la ética las analiza y fundamenta.'),
+    F('El método de Sócrates para llegar a la verdad mediante preguntas se llama:', ['mayéutica', 'dialéctica hegeliana', 'empirismo', 'escolástica'], 'La mayéutica «ayuda a dar a luz» las ideas mediante preguntas.'),
+    F('Un ingeniero descubre un error de seguridad en un diseño ya aprobado. Lo ético es:', ['informar el error y corregirlo aunque retrase el proyecto', 'callar para no retrasar la obra', 'culpar a otro profesional', 'esperar a que alguien más lo note'], 'La seguridad de las personas está por encima de los plazos.'),
+    F('El imperativo categórico es una propuesta ética de:', ['Immanuel Kant', 'Aristóteles', 'John Stuart Mill', 'Epicuro'], 'Kant: actúa de modo que tu norma pueda ser ley universal.'),
+  ], ['filosofia', 'etica y', 'etica:', 'etica profesional', 'etica medica', 'bioetica', 'filosofia moral', 'codigo de etica', 'la etica en', 'pensamiento filosofico', 'la razon y el pensamiento']),
+];

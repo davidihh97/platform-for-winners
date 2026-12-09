@@ -1,0 +1,113 @@
+// UTN · Lenguaje (todas las facultades)
+import { H, P, EX, TIP, LI, F, L } from '../dsl.js';
+
+const TEXTO1 = 'Lee: «Los páramos andinos funcionan como esponjas: almacenan el agua de la lluvia y la liberan poco a poco a los ríos. Sin embargo, el avance de la frontera agrícola y las quemas están reduciendo su extensión. Si no se protegen, las ciudades que dependen de ellos podrían enfrentar escasez de agua.»';
+
+export default [
+  L('len-lectura-critica', 'Lectura crítica: niveles literal, inferencial y crítico-valorativo', 'Lenguaje', [
+    P('Comprender un texto es más que leer las palabras: se lee en tres niveles.'),
+    LI('Literal: lo que el texto dice explícitamente (datos, personajes, fechas, secuencias). Pregunta típica: «Según el texto…».', 'Inferencial: lo que se deduce sin estar escrito (intención del autor, idea principal implícita, causas y consecuencias, significado por contexto). Pregunta típica: «Se puede inferir que…».', 'Crítico-valorativo: el lector juzga el texto (validez de argumentos, hechos vs. opiniones, postura del autor, utilidad). Pregunta típica: «¿Qué opinión…?», «¿Es válido…?».'),
+    H('Idea principal y secundarias'),
+    P('La idea principal resume todo el texto; si la quitas, el texto pierde sentido. Las secundarias la explican, ejemplifican o amplían. A menudo está al inicio o al final del párrafo.'),
+    H('Estrategias para el examen'),
+    LI('Lee primero la pregunta y luego el texto.', 'Subraya conectores: «sin embargo» (oposición), «por lo tanto» (consecuencia), «porque» (causa), «además» (adición).', 'Descarta opciones que exageran («siempre», «nunca», «todos») o que dicen algo que el texto no menciona.', 'Distingue hecho (verificable) de opinión (juicio personal).'),
+    TIP('En una pregunta de nivel literal, la respuesta está escrita en el texto casi con las mismas palabras; en una inferencial, no.'),
+  ], [
+    F(TEXTO1 + ' Según el texto, ¿qué función cumplen los páramos?', ['Almacenan agua y la liberan poco a poco', 'Producen lluvia', 'Son zonas agrícolas', 'Impiden que crezcan los ríos'], 'Nivel literal: está escrito en la primera oración.'),
+    F(TEXTO1 + ' Se puede inferir que el autor busca:', ['Advertir sobre la importancia de conservar los páramos', 'Promover la agricultura en los páramos', 'Describir el clima de las ciudades', 'Explicar cómo se forma la lluvia'], 'Nivel inferencial: la advertencia final revela la intención.'),
+    F(TEXTO1 + ' La palabra «Sin embargo» introduce una idea de:', ['Oposición o contraste', 'Causa', 'Ejemplo', 'Conclusión'], 'Opone el beneficio de los páramos a su deterioro.'),
+    F('¿Cuál de estos enunciados es una OPINIÓN?', ['La música andina es la más bonita del mundo', 'Quito está a más de 2800 m de altura', 'El Chimborazo es un volcán', 'Ecuador tiene cuatro regiones naturales'], 'Las otras se pueden verificar; «la más bonita» es un juicio personal.'),
+    F('Una pregunta que pide juzgar si los argumentos de un autor son válidos corresponde al nivel:', ['Crítico-valorativo', 'Literal', 'Inferencial', 'Fonológico'], 'El lector evalúa y toma postura.'),
+    F('Lee: «Marta llegó empapada, cerró el paraguas roto y se quitó los zapatos llenos de lodo.» Se infiere que:', ['Afuera estaba lloviendo', 'Marta venía de la playa', 'Marta compró un paraguas', 'Era un día soleado'], 'No se dice explícitamente, pero las pistas (empapada, paraguas, lodo) lo indican.'),
+    F('La idea principal de un párrafo es:', ['La que resume lo esencial y sin la cual el párrafo pierde sentido', 'Siempre la primera oración', 'El ejemplo más largo', 'La que tiene más datos'], 'Puede estar al inicio, al final o ser implícita.'),
+  ], ['lectura critica', 'comprension lectora', 'comprension de textos', 'niveles de lectura']),
+
+  L('len-produccion-ensayo', 'Producción de textos y estructura del ensayo', 'Lenguaje', [
+    H('Proceso de escritura'),
+    LI('Planificación: tema, propósito, destinatario, ideas (lluvia de ideas, esquema).', 'Textualización: redactar en párrafos con conectores.', 'Revisión: coherencia, cohesión, ortografía y puntuación.', 'Publicación o edición final.'),
+    H('Propiedades del texto'),
+    LI('Coherencia: las ideas se relacionan con un tema y siguen un orden lógico.', 'Cohesión: las oraciones se enlazan con conectores, pronombres y sinónimos (evita repetir).', 'Adecuación: el lenguaje se ajusta al destinatario y a la situación.'),
+    H('El ensayo'),
+    P('Texto argumentativo en prosa donde el autor defiende una postura personal sobre un tema.'),
+    LI('Introducción: presenta el tema y la tesis (idea que se defenderá).', 'Desarrollo: argumentos con evidencias, ejemplos, datos o citas; y contraargumentos.', 'Conclusión: retoma la tesis, sintetiza y puede proponer soluciones o reflexiones.'),
+    H('Tipos de texto'),
+    P('Narrativo (cuenta hechos), descriptivo (cómo es algo), expositivo (informa o explica), argumentativo (convence) e instructivo (indica pasos).'),
+    H('Conectores'),
+    LI('Adición: además, también, asimismo.', 'Oposición: pero, sin embargo, no obstante.', 'Causa: porque, ya que, puesto que.', 'Consecuencia: por lo tanto, en consecuencia, así que.', 'Conclusión: en conclusión, en síntesis, finalmente.'),
+    TIP('Preguntas de «ordenar oraciones»: busca primero la oración que presenta el tema (introducción) y la que cierra (conclusión).'),
+  ], [
+    F('En un ensayo, la tesis se presenta normalmente en:', ['La introducción', 'La conclusión', 'La bibliografía', 'El título'], 'Es la postura que luego se defiende en el desarrollo.'),
+    F('La propiedad que asegura que las ideas de un texto se relacionen con un mismo tema es la:', ['Coherencia', 'Cohesión', 'Adecuación', 'Ortografía'], 'La cohesión se refiere a cómo se enlazan las oraciones.'),
+    F('Completa: «Estudió mucho; ______, aprobó el examen.»', ['por lo tanto', 'sin embargo', 'aunque', 'porque'], 'Se necesita un conector de consecuencia.'),
+    F('Completa: «Quería ir al concierto; ______, no tenía dinero.»', ['sin embargo', 'por eso', 'además', 'es decir'], 'Se necesita un conector de oposición.'),
+    F('Un texto cuyo propósito es convencer al lector de una postura es:', ['Argumentativo', 'Narrativo', 'Descriptivo', 'Instructivo'], 'Usa argumentos y evidencias.'),
+    F('Una receta de cocina es un texto:', ['Instructivo', 'Argumentativo', 'Narrativo', 'Lírico'], 'Da pasos ordenados para hacer algo.'),
+    F('El orden correcto del proceso de escritura es:', ['Planificar, textualizar, revisar, publicar', 'Textualizar, planificar, publicar, revisar', 'Revisar, planificar, publicar, textualizar', 'Publicar, revisar, planificar, textualizar'], 'Primero se organizan las ideas y al final se corrige.'),
+  ], ['produccion de textos', 'ensayo', 'redaccion', 'tipos de texto']),
+
+  L('len-gramatica-ortografia', 'Gramática y ortografía: acentuación, puntuación y homófonas', 'Lenguaje', [
+    H('Acentuación'),
+    LI('Agudas (última sílaba tónica): llevan tilde si terminan en n, s o vocal (canción, compás, café). Sin tilde: reloj, pared.', 'Graves o llanas (penúltima): llevan tilde si NO terminan en n, s o vocal (árbol, lápiz, cárcel). Sin tilde: casa, examen.', 'Esdrújulas (antepenúltima) y sobresdrújulas: siempre llevan tilde (música, pájaro, dígaselo).'),
+    P('Hiato con vocal cerrada tónica: lleva tilde (día, país, baúl, oído). Tilde diacrítica: distingue palabras iguales (tú/tu, él/el, mí/mi, sí/si, té/te, más/mas, sé/se, dé/de). Los interrogativos llevan tilde: qué, cómo, dónde, cuándo.'),
+    H('Puntuación'),
+    LI('Coma: enumeraciones, vocativo («Juan, ven»), incisos y antes de pero, sino, aunque.', 'Punto y coma: separa oraciones relacionadas o enumeraciones complejas.', 'Dos puntos: antes de una enumeración, una cita textual o después del saludo de una carta.', 'Nunca se pone coma entre sujeto y verbo.'),
+    H('Homófonas (suenan igual, se escriben distinto)'),
+    LI('hay (haber), ahí (lugar), ay (dolor)', 'haber (verbo), a ver (mirar)', 'echo (echar), hecho (hacer)', 'vaya (ir), valla (cerca), baya (fruto)', 'tubo (cilindro), tuvo (tener)', 'votar (elegir), botar (tirar)', 'hola (saludo), ola (del mar)', 'cien (100), sien (cabeza)'),
+    H('Clases de palabras'),
+    P('Sustantivo (nombra), adjetivo (califica), verbo (acción), adverbio (modifica al verbo: rápidamente, ayer, aquí), pronombre (reemplaza al sustantivo), preposición (a, ante, bajo, con, de…) y conjunción (y, o, pero).'),
+    TIP('Para saber si una palabra es aguda, grave o esdrújula, sepárala en sílabas y busca la que suena más fuerte.'),
+  ], [
+    F('¿Qué palabra está bien escrita?', ['Canción', 'Cancion', 'Cánción', 'Canciòn'], 'Aguda terminada en n → lleva tilde.'),
+    F('¿Qué palabra está bien escrita?', ['Árbol', 'Arbol', 'Arból', 'Árból'], 'Grave terminada en l (no en n, s o vocal) → lleva tilde.'),
+    F('La palabra «examen» no lleva tilde porque:', ['Es grave y termina en n', 'Es aguda y termina en n', 'Es esdrújula', 'Es monosílaba'], 'ex-A-men: grave terminada en n.'),
+    F('Completa: «No sé si ______ alguien en casa.»', ['hay', 'ahí', 'ay', 'ahy'], '«Hay» es del verbo haber (existir).'),
+    F('Completa: «Ya lo he ______ todo.»', ['hecho', 'echo', 'echó', 'hechó'], '«Hecho» es del verbo hacer.'),
+    F('Completa: «El domingo vamos a ______ por el candidato.»', ['votar', 'botar', 'vótar', 'bótar'], '«Votar» con v es elegir; «botar» con b es tirar.'),
+    F('¿En qué oración la tilde diacrítica está bien usada?', ['Tú tienes que traer tu cuaderno', 'Tu tienes que traer tú cuaderno', 'Tú tienes que traer tú cuaderno', 'Tu tienes que traer tu cuaderno'], '«Tú» con tilde es pronombre; «tu» sin tilde es posesivo.'),
+    F('¿Qué oración tiene un error de puntuación?', ['Los estudiantes de la UTN, estudian mucho.', 'Juan, ven aquí.', 'Compré pan, leche y huevos.', 'Quería salir, pero llovía.'], 'No se pone coma entre el sujeto y el verbo.'),
+    F('En «Ella corre rápidamente», la palabra «rápidamente» es un:', ['Adverbio', 'Adjetivo', 'Verbo', 'Sustantivo'], 'Modifica al verbo «corre».'),
+  ], ['gramatica', 'ortografia', 'acentuacion', 'puntuacion', 'homofonas']),
+
+  L('len-oratoria', 'Oratoria y comunicación humana', 'Lenguaje', [
+    H('Elementos de la comunicación (Jakobson)'),
+    LI('Emisor: quien envía el mensaje.', 'Receptor: quien lo recibe.', 'Mensaje: la información.', 'Código: el sistema de signos (idioma).', 'Canal: el medio físico (aire, papel, teléfono).', 'Contexto o referente: la situación o tema.'),
+    P('Ruido: cualquier interferencia que dificulta la comunicación. Retroalimentación (feedback): la respuesta del receptor.'),
+    H('Funciones del lenguaje'),
+    LI('Referencial o informativa: informa (centrada en el contexto).', 'Expresiva o emotiva: sentimientos del emisor («¡Qué feliz estoy!»).', 'Apelativa o conativa: busca una respuesta del receptor (órdenes, preguntas).', 'Poética: cuida la forma del mensaje (poesía, publicidad).', 'Fática: inicia, mantiene o cierra el contacto («¿Aló?», «¿Me escuchas?»).', 'Metalingüística: habla sobre el propio lenguaje («Casa es un sustantivo»).'),
+    H('Comunicación verbal y no verbal'),
+    P('La no verbal incluye gestos, postura, mirada (kinésica), distancia (proxémica) y tono, volumen y velocidad de la voz (paralingüística).'),
+    H('Oratoria'),
+    P('Arte de hablar en público con eficacia. Partes del discurso: exordio (introducción que capta la atención), desarrollo y peroración (cierre). Claves: preparación, claridad, contacto visual, buena postura, dicción y manejo del tiempo.'),
+    TIP('Para identificar la función del lenguaje, pregúntate en qué elemento se centra el mensaje: emisor (expresiva), receptor (apelativa), mensaje (poética), canal (fática), código (metalingüística), contexto (referencial).'),
+  ], [
+    F('«Cierra la puerta, por favor.» ¿Qué función del lenguaje predomina?', ['Apelativa', 'Expresiva', 'Referencial', 'Poética'], 'Busca que el receptor actúe.'),
+    F('«¡Qué alegría verte de nuevo!» ¿Qué función predomina?', ['Expresiva', 'Apelativa', 'Fática', 'Metalingüística'], 'Expresa los sentimientos del emisor.'),
+    F('«¿Aló? ¿Me escuchas?» ¿Qué función predomina?', ['Fática', 'Poética', 'Referencial', 'Expresiva'], 'Comprueba que el canal funciona.'),
+    F('«La palabra "mesa" tiene dos sílabas.» ¿Qué función predomina?', ['Metalingüística', 'Referencial', 'Apelativa', 'Expresiva'], 'Usa el lenguaje para hablar del lenguaje.'),
+    F('«El agua hierve a 100 °C a nivel del mar.» ¿Qué función predomina?', ['Referencial', 'Poética', 'Fática', 'Expresiva'], 'Transmite información objetiva.'),
+    F('En una llamada telefónica, el teléfono es el:', ['Canal', 'Código', 'Mensaje', 'Contexto'], 'Medio físico por el que viaja el mensaje.'),
+    F('El estudio de la distancia entre las personas al comunicarse se llama:', ['Proxémica', 'Kinésica', 'Paralingüística', 'Semántica'], 'La kinésica estudia los gestos y movimientos.'),
+    F('La parte final de un discurso, que busca dejar una impresión duradera, se llama:', ['Peroración', 'Exordio', 'Narración', 'Prólogo'], 'El exordio es la introducción.'),
+  ], ['oratoria', 'comunicacion humana', 'funciones del lenguaje', 'elementos de la comunicacion']),
+
+  L('len-analogias-argumentos', 'Analogías y recursos argumentativos', 'Lenguaje', [
+    H('Analogías'),
+    P('Una analogía compara dos pares de palabras que tienen la misma relación. Primero descubre la relación del par base y luego busca la opción con la misma relación (en el mismo orden).'),
+    LI('Sinonimia: feliz – contento.', 'Antonimia: frío – calor.', 'Parte – todo: hoja – árbol.', 'Causa – efecto: lluvia – inundación.', 'Agente – instrumento: pintor – pincel.', 'Agente – lugar: médico – hospital.', 'Objeto – función: tijera – cortar.', 'Género – especie: ave – colibrí.', 'Intensidad: llovizna – diluvio.'),
+    EX('ZAPATO : PIE :: guante : mano (prenda – parte del cuerpo que cubre)'),
+    H('Recursos argumentativos'),
+    LI('Argumento de autoridad: cita a un experto o institución.', 'Datos y estadísticas: cifras que respaldan la tesis.', 'Ejemplificación: casos concretos.', 'Analogía: compara con una situación parecida.', 'Causa – consecuencia: muestra efectos.', 'Pregunta retórica: no espera respuesta, invita a reflexionar.', 'Contraargumentación: presenta la postura contraria y la refuta.'),
+    H('Falacias (argumentos engañosos)'),
+    P('Ad hominem (atacar a la persona y no a su idea), ad populum («todos lo hacen»), generalización apresurada, falsa causa, falsa autoridad.'),
+    TIP('En analogías, forma una oración con el par base («el pintor USA el pincel») y prueba la misma oración con cada opción.'),
+  ], [
+    F('PINTOR : PINCEL ::', ['escritor : pluma', 'libro : biblioteca', 'cuadro : museo', 'árbol : hoja'], 'Agente – instrumento que usa.'),
+    F('HOJA : ÁRBOL ::', ['pétalo : flor', 'perro : gato', 'agua : sed', 'libro : leer'], 'Parte – todo.'),
+    F('FRÍO : CALOR ::', ['oscuridad : luz', 'grande : enorme', 'casa : hogar', 'mar : agua'], 'Antonimia.'),
+    F('LLUVIA : INUNDACIÓN ::', ['incendio : ceniza', 'nube : cielo', 'río : mar', 'sol : luna'], 'Causa – efecto.'),
+    F('MÉDICO : HOSPITAL ::', ['profesor : escuela', 'pan : panadero', 'carro : motor', 'juez : ley'], 'Profesional – lugar donde trabaja.'),
+    F('«Según la Organización Mundial de la Salud, dormir menos de seis horas afecta la memoria.» Es un argumento de:', ['Autoridad', 'Ejemplificación', 'Analogía', 'Pregunta retórica'], 'Se apoya en una institución experta.'),
+    F('«No le creas sobre el reciclaje; al fin y al cabo, él ni siquiera terminó el colegio.» Es una falacia:', ['Ad hominem', 'Ad populum', 'De autoridad', 'De causa'], 'Ataca a la persona en lugar de discutir su idea.'),
+    F('«¿Hasta cuándo seguiremos contaminando nuestros ríos?» es un ejemplo de:', ['Pregunta retórica', 'Dato estadístico', 'Argumento de autoridad', 'Analogía'], 'No espera respuesta: busca que el lector reflexione.'),
+  ], ['analogias', 'recursos argumentativos', 'argumentacion', 'razonamiento verbal']),
+];
