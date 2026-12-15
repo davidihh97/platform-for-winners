@@ -9,6 +9,7 @@ import lengua from './lengua.js';
 import matematica from './matematica.js';
 import otros from './otros.js';
 import ampliacion from './ampliacion.js';
+import { matchLessons } from '../../match.js';
 
 export const commonLessons = [...numerico, ...logico, ...abstracto, ...verbal, ...sociales, ...lengua, ...matematica, ...otros, ...ampliacion];
 
@@ -20,25 +21,25 @@ export const EXTRA_KEYWORDS = {
   'ana-endocrino-fisiologia': ['procesos vitales', 'procesos y funciones vitales', 'psicobiologia'],
   'ana-enfermedades': ['salud, enfermedad', 'salud publica', 'salud y enfermedad', 'sistema inmune'],
   'bio-genetica': ['genetica', 'biotecnologia', 'adn:'],
-  'bio-celula': ['organelos celulares', 'organelos', 'reproduccion', 'biologia del desarrollo'],
+  'bio-celula': ['organizacion de la vida', 'niveles de organizacion', 'organelos celulares', 'organelos', 'reproduccion', 'biologia del desarrollo'],
   'bio-microbiologia-ecologia': ['biodiversidad', 'diversidad biologica', 'biologia animal y vegetal', 'sistemas vivos'],
   'bio-biomoleculas': ['composicion quimica de los seres vivos'],
   'bio-clasificacion': ['generalidades de la biologia', 'seres vivos'],
   'qui-atomo-tabla': ['el atomo', 'estructura de la materia', 'teorias atomicas', 'particulas fundamentales', 'estructura electronica', 'propiedades periodicas', 'clasificacion de la materia', 'conceptos iniciales', 'quimica general', 'el mundo de la quimica', 'fundamentos basicos de quimica'],
   'qui-enlace': ['enlace ionico', 'estructuras de lewis', 'enlaces quimicos'],
-  'qui-compuestos-reacciones': ['compuestos binarios', 'quimica inorganica', 'la quimica y su lenguaje', 'acidos, bases', 'acidos y bases', 'ionizacion', 'equilibrio quimico', 'cinetica', 'formulacion y nomenclatura', 'nomenclatura y formulacion'],
+  'qui-compuestos-reacciones': ['compuestos binarios', 'quimica inorganica', 'la quimica y su lenguaje', 'acidos, bases', 'acidos y bases', 'ionizacion', 'equilibrio quimico', 'cinetica quimica', 'formulacion y nomenclatura', 'nomenclatura y formulacion'],
   'qui-disoluciones-estequiometria': ['soluciones', 'soluciones y concentracion', 'cantidades y reacciones'],
   'qui-gases': ['estado gaseoso'],
   'qui-organica': ['compuestos organicos'],
   'fis-dinamica': ['primera ley de newton', 'fuerza gravitacional', 'movimiento y fuerza', 'gravitacion', 'diagrama del cuerpo libre', 'sistemas estaticos'],
-  'fis-energia-electricidad-ondas': ['circuitos', 'carga electrica', 'campo magnetico', 'electromagnetismo', 'movimiento vibratorio', 'maquinas mecanicas', 'energia'],
+  'fis-energia-electricidad-ondas': ['energia y trabajo', 'circuitos', 'carga electrica', 'campo magnetico', 'electromagnetismo', 'movimiento vibratorio', 'maquinas mecanicas', 'energia'],
   'fis-notacion-unidades': ['cantidades fisicas', 'analisis dimensional', 'introduccion a la fisica', 'fundamentos de fisica', 'medicion'],
   'mat-numeros-reales': ['algebra basica', 'algebra elemental', 'polinomios', 'operaciones con intervalos', 'algebra'],
   'mat-funciones': ['funcion lineal', 'funciones algebraicas', 'funcion cuadratica', 'funciones:', 'algebra y funciones', 'analisis de las funciones', 'funciones lineales', 'modelos funcionales'],
   'mat-limites-derivadas': ['calculo diferencial'],
   'mat-geometria-analitica-integrales': ['la recta', 'ecuacion cartesiana', 'rectas y circunferencias', 'parabola', 'sistema coordenado', 'segmentos de recta', 'bisectriz'],
   'len-oratoria': ['expresion oral', 'comunicacion oral', 'cualidades del orador', 'la comunicacion:', 'elementos y requerimientos', 'importancia de la voz', 'expresion corporal', 'comunicacion y lenguaje'],
-  'len-produccion-ensayo': ['redaccion e inferencias', 'coherencia', 'texto narrativo', 'textos academicos', 'texto cientifico', 'informe academico', 'comunicacion escrita', 'organizadores graficos', 'discurso como intencion'],
+  'len-produccion-ensayo': ['tecnicas de estudio', 'organizacion de la informacion', 'redaccion e inferencias', 'coherencia', 'texto narrativo', 'textos academicos', 'texto cientifico', 'informe academico', 'comunicacion escrita', 'organizadores graficos', 'discurso como intencion'],
   'emp-costos': ['interes simple', 'interes compuesto', 'planificacion financiera', 'matematicas financieras', 'matematica financiera'],
   'emp-entorno': ['emprendimiento y gestion', 'economia, empresa'],
   'eng-basico': ['comunicacion funcional', 'present continuous', 'simple past', 'there is / there are', 'wh-questions', 'preposiciones de lugar', 'adverbios de frecuencia', 'verbos regulares e irregulares', 'can / could', 'adjetivos posesivos', 'have + noun'],
@@ -59,7 +60,9 @@ export const EXTRA_KEYWORDS = {
   'regla-de-tres': ['reglas de tres'],
   'rn-datos': ['estadistica'],
   'soc-historia-universal': ['acontecimientos importantes', 'edad media', 'revolucion', 'primeras producciones', 'reinos europeos'],
-  'soc-ciudadania': ['componentes del estado', 'seguridad social'],
+  'soc-ciudadania': ['componentes del estado', 'seguridad social', 'organizacion de estado', 'organizacion del estado'],
+  'mat-ecuaciones-inecuaciones': ['inecuaciones', 'valor absoluto'],
+  'soc-geografia': ['regiones geopoliticas'],
   'emp-diseno-gestion': ['trabajo en equipo'],
 };
 
@@ -140,9 +143,13 @@ const EXPAND = {
   aplicaciones: ['len-lectura-critica'],
   fisica: ['fis-notacion-unidades', 'fis-vectores', 'fis-cinematica', 'fis-dinamica', 'fis-energia-electricidad-ondas', 'fis-fluidos'],
 };
+// Temas cuya combinación automática no corresponde (se fija a mano).
+const OVERRIDES = {
+  'matrices: definicion, tipos y operaciones basicas': ['mat-matrices-progresiones'],
+};
 const normName = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
 
-export function finishUni(u, titles) {
+export function finishUni(u, titles, kl) {
   const rules = INFO[u.id] || [];
   const subjects = (u.subjects || []).map((s) => ({
     ...s,
@@ -155,6 +162,10 @@ export function finishUni(u, titles) {
         if (info) return [{ ...t, info: info[1] }];
         const ids = EXPAND[n];
         if (ids) return ids.map((id, i) => ({ id: `${t.id}-${i + 1}`, name: titles[id] || id, lesson: id }));
+        // Un tema que nombra varios contenidos queda con todas sus lecciones (clase combinada).
+        const found = OVERRIDES[n] || matchLessons(t.name, kl);
+        if (found.length > 1) return [{ ...t, lessons: found }];
+        if (OVERRIDES[n]) return [{ ...t, lesson: found[0] }];
         return [t];
       }),
     })),

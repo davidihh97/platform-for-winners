@@ -138,7 +138,7 @@ async function api(request, env, url) {
       const topics = allTopics(u);
       return {
         id: u.id, sigla: u.sigla, name: u.name, city: u.city, exam: u.exam, mode: u.mode, medicine: !!u.medicine,
-        topics: topics.length, lessons: topics.filter((t) => C.lessonFor(t)).length,
+        topics: topics.length, lessons: topics.filter((t) => C.lessonsFor(t).length).length,
         progress: prog[u.id] ? { correct: prog[u.id].c, total: prog[u.id].t } : null,
       };
     }).sort((a, b) => b.lessons - a.lessons));
@@ -152,14 +152,14 @@ async function api(request, env, url) {
       passScore: C.general.passScore ?? 70,
       subjects: (u.subjects || []).map((s) => ({
         ...s,
-        units: (s.units || []).map((un) => ({ ...un, topics: (un.topics || []).map((t) => ({ id: t.id, name: t.name, ready: !!C.lessonFor(t), info: t.info || null, progress: prog[t.id] || null })) })),
+        units: (s.units || []).map((un) => ({ ...un, topics: (un.topics || []).map((t) => ({ id: t.id, name: t.name, ready: C.lessonsFor(t).length > 0, info: t.info || null, progress: prog[t.id] || null })) })),
       })),
     });
   }
   if ((r = p.match(/^\/api\/topic\/([a-z0-9-]+)\/([a-z0-9-]+)$/)) && m === 'GET') {
     const { u, t, lesson } = topicOf(C, r[1], r[2]);
     // Siguiente tema con contenido (en el orden del temario) para sugerirlo al terminar.
-    const list = allTopics(u).filter((x) => C.lessonFor(x));
+    const list = allTopics(u).filter((x) => C.lessonsFor(x).length);
     const next = list[list.findIndex((x) => x.id === t.id) + 1] || null;
     const prog = (await topicProgress(env, st.id, u.id))[t.id] || null;
     return json({
@@ -167,7 +167,7 @@ async function api(request, env, url) {
       next: next && { id: next.id, name: next.name },
       university: { id: u.id, sigla: u.sigla, name: u.name },
       topic: { id: t.id, name: t.name, subject: t.subject },
-      lesson: lesson && { id: lesson.id, title: lesson.title, theory: lesson.theory || [], exercises: (lesson.exercises || []).length },
+      lesson: lesson && { id: lesson.id, title: lesson.title, parts: lesson.parts || null, theory: lesson.theory || [], exercises: (lesson.exercises || []).length },
     });
   }
   if (p === '/api/practice' && m === 'POST') {
@@ -183,8 +183,7 @@ async function api(request, env, url) {
       const byLesson = new Map();
       for (const t of allTopics(u)) {
         if (wanted && !wanted.has(String(t.subject).toLowerCase())) continue;
-        const l = C.lessonFor(t);
-        if (l && (l.exercises || []).length && !byLesson.has(l.id)) byLesson.set(l.id, { lesson: l, topic: t.id });
+        for (const l of C.lessonsFor(t)) if ((l.exercises || []).length && !byLesson.has(l.id)) byLesson.set(l.id, { lesson: l, topic: t.id });
       }
       need(byLesson.size, 404, 'El simulador de esta universidad estará disponible pronto.');
       const n = Math.min(Number(b.count) || 20, 60);
@@ -308,7 +307,7 @@ async function seenCounts(env, studentId) {
 // (las plantillas cambian sus datos en cada intento). Un ejercicio con error se salta.
 // opts.input = false: solo opción múltiple (simulador tipo examen).
 function pickQuestions(lesson, n, seen = {}, opts = {}) {
-  const list = (lesson.exercises || []).map((ex, i) => ({ ex, key: `${lesson.id}#${i}`, r: Math.random() }));
+  const list = (lesson.exercises || []).map((ex, i) => ({ ex, key: lesson.keys ? lesson.keys[i] : `${lesson.id}#${i}`, r: Math.random() }));
   const out = [];
   for (let round = 0; out.length < n && round < 6; round++) {
     const order = list.map((x) => ({ ...x, s: (seen[x.key] || 0) + round * 1000 })).sort((a, b) => a.s - b.s || a.r - b.r);

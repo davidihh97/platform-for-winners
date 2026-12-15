@@ -79,6 +79,8 @@ Para agregar o quitar universidades y clases: Editor → «Nuevo documento» (en
 
 Cobertura: los 1.373 temas de las 34 instituciones tienen clase, salvo 77 que son requisitos o pruebas prácticas (portafolio y audición de la UArtes, pruebas físicas, musicales y de dibujo de la UNL, test vocacional y prueba de shuar de la UNAE). Esos temas llevan el campo `info` (por ejemplo «Prueba física») y se muestran con esa etiqueta en lugar de «Próximamente»; se edita en el panel junto a cada tema sin lección. Las lecciones para los temas que faltaban están en `worker/defaults/comun/ampliacion.js` y las reglas de temas informativos, en `finishUni` (`worker/defaults/comun/index.js`).
 
+Temas con varios contenidos: si un tema nombra varios («Exponentes y radicales, razones y proporciones, regla de tres»), se guarda con `lessons: [...]` y la plataforma arma una clase combinada (`worker/match.js`): la teoría de cada lección en orden, con su nombre delante de cada parte, y práctica, evaluación y simulador con preguntas de todas (cada pregunta conserva su clave para no repetirse). La coincidencia por palabras clave exige el inicio de una palabra («revolución» no activa «evolución») y algunas palabras generales solo eligen la clase principal. En el panel, junto a cada tema, se agregan o quitan clases.
+
 Carga del contenido: al subir `SEED_VERSION` (`worker/defaults/index.js`) se agregan los documentos nuevos y se **actualizan solo los que nadie editó** desde el panel (los que siguen con `updated_by = 'sistema'` y sin borrador pendiente). Lo editado o eliminado desde el panel se respeta: al eliminar se guarda una marca `deleted:<clave>` para que no vuelva a aparecer.
 
 ## Protección del contenido (capturas y grabación)

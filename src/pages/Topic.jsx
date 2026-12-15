@@ -32,7 +32,14 @@ export default function Topic({ uni, topic }) {
           <p className="empty">El contenido de este tema estará disponible pronto.</p>
         ) : (
           <>
-            {L.title !== d.topic.name && <p className="lead">Lección: {L.title}</p>}
+            {L.parts ? (
+              <div className="parts-note">
+                <p>Este tema reúne {L.parts.length} clases. La teoría las recorre en orden y la práctica y la evaluación mezclan preguntas de todas:</p>
+                <ol>{L.parts.map((x) => <li key={x.id}>{x.title}</li>)}</ol>
+              </div>
+            ) : (
+              L.title !== d.topic.name && <p className="lead">Lección: {L.title}</p>
+            )}
             {d.evaluation.best != null && d.evaluation.best >= d.evaluation.passScore && <span className="badge-ok" style={{ marginTop: 12 }}>✓ Tema dominado · mejor nota {d.evaluation.best} %</span>}
             <div className="lesson-tabs" role="tablist">
               {[['teoria', 'Teoría'], ['practica', 'Práctica'], ['evaluacion', 'Evaluación'], ['intentos', 'Mis intentos']].map(([k, t]) => (

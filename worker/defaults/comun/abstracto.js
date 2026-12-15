@@ -51,5 +51,5 @@ export default [
     F('¿Qué pareja NO es igual?', ['Valladolid — Valladolld', 'Riobamba — Riobamba', 'Latacunga — Latacunga', 'Esmeraldas — Esmeraldas'], 'En «Valladolld» la i se cambió por l.'),
     F('Observa: 4 ♦ 7 ♣ 2 ♥. Sin mirar de nuevo, ¿qué símbolo acompañaba al 7?', ['♣', '♦', '♥', '♠'], 'La secuencia era 4♦, 7♣, 2♥. Entrena leyendo una vez y tapando la línea.'),
     F('¿Cuál dirección está escrita igual que «Av. 10 de Agosto N24-87»?', ['Av. 10 de Agosto N24-87', 'Av. 10 de Agosto N24-78', 'Av. 10 de Agosto N42-87', 'Av. 1 de Agosto N24-87'], 'Las demás cambian o intercambian cifras.'),
-  ], ['atencion y concentracion', 'atencion', 'concentracion', 'percepcion visual', 'discriminacion visual', 'busqueda de similares', 'memoria visual', 'rapidez y exactitud']),
+  ], ['atencion y concentracion', 'atencion', 'concentracion mental', 'percepcion visual', 'discriminacion visual', 'busqueda de similares', 'memoria visual', 'rapidez y exactitud']),
 ];

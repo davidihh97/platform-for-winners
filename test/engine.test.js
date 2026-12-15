@@ -111,3 +111,20 @@ test('interactivos: escribir, completar, ordenar, emparejar y verdadero/falso', 
   assert.ok(checkExercise({ type: 'ordenar', q: 'x', items: ['a', 'b'] }));
   assert.ok(checkExercise({ type: 'completar', q: 'sin espacio', answers: ['a'] }));
 });
+
+test('temas con varios contenidos: clase combinada', async () => {
+  const { keywordList, matchLessons, mergeLessons } = await import('../worker/match.js');
+  const lessons = Object.fromEntries((await utnLessonsForTest()).map((l) => [l.id, l]));
+  const kl = keywordList(lessons);
+  assert.deepEqual(matchLessons('Exponentes y radicales, Razones y proporciones, Regla de tres simple y compuesta', kl), ['mat-potencias-radicales', 'regla-de-tres']);
+  // Falsos parecidos que no deben sumar clases.
+  assert.deepEqual(matchLessons('Trabajo, potencia y energía cinética', kl), ['fis-energia-electricidad-ondas']);
+  assert.ok(!matchLessons('Revolución liberal', kl).includes('bio-evolucion'));
+  assert.ok(!matchLessons('Disoluciones: concentración, dilución y tipos', kl).includes('at-atencion'));
+  const m = mergeLessons([lessons['porcentajes'], lessons['rn-fracciones']]);
+  assert.equal(m.exercises.length, lessons['porcentajes'].exercises.length + lessons['rn-fracciones'].exercises.length);
+  assert.equal(m.keys.length, m.exercises.length);
+  assert.ok(m.keys[0].startsWith('porcentajes#'));
+  assert.equal(m.parts.length, 2);
+  assert.ok(m.theory.filter((b) => b.t === 'h' && b.text.startsWith('Porcentajes')).length >= 1);
+});

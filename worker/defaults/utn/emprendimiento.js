@@ -36,7 +36,7 @@ export default [
     F('En el modelo Canvas, el bloque que describe por qué los clientes nos prefieren es:', ['Propuesta de valor', 'Estructura de costos', 'Socios clave', 'Canales'], 'Es el problema que resolvemos o la necesidad que satisfacemos.'),
     F('Un objetivo SMART debe ser:', ['Específico, medible, alcanzable, relevante y con plazo', 'General y sin fecha', 'Solo económico', 'Imposible para motivar'], 'Ej.: «Vender 500 unidades en el primer semestre de 2027».'),
     F('Motivar y liderar al equipo corresponde a la etapa de:', ['Dirección', 'Control', 'Planeación', 'Organización'], 'Es la puesta en marcha con las personas.'),
-  ], ['planeacion', 'organizacion', 'proceso administrativo', 'diseno del emprendimiento']),
+  ], ['planeacion', 'organizacion empresarial', 'proceso administrativo', 'diseno del emprendimiento']),
 
   L('emp-produccion-rse', 'Producción eficiente y responsabilidad social', 'Emprendimiento', [
     H('Producción'),
