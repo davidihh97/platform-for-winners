@@ -2,6 +2,7 @@
 // La plataforma solo usa la versión PUBLICADA. Se guarda en memoria 30 s para no leer la base en cada visita.
 import { buildDefaults, SEED_VERSION } from './defaults/index.js';
 import generalDefaults from './defaults/general.js';
+import { keywordList, matchLessons, mergeLessons, MAX_PARTS } from './match.js';
 
 const TTL = 30_000;
 let cache = { at: 0, data: null };
@@ -35,8 +36,6 @@ export async function ensureSeed(env) {
   seeded = true;
 }
 
-const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
-
 export async function getContent(env) {
   if (cache.data && Date.now() - cache.at < TTL) return cache.data;
   await ensureSeed(env);
@@ -56,19 +55,28 @@ export async function getContent(env) {
     else if (r.kind === 'lesson' && v && v.id) lessons[v.id] = v;
   }
   unis.sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
-  const keywordList = Object.values(lessons).flatMap((l) => (l.keywords || []).map((k) => [norm(k), l.id])).filter(([k]) => k).sort((a, b) => b[0].length - a[0].length);
+  const kl = keywordList(lessons);
+  const merged = new Map();
   const data = {
     general,
     unis,
     unisById: Object.fromEntries(unis.map((u) => [u.id, u])),
     lessons,
-    // Lección de un tema: la asignada en el temario o, si no hay, la que coincide por palabra clave.
+    // Lecciones de un tema: las asignadas en el temario (lessons o lesson) o, si no hay, las que coinciden
+    // por palabras clave. Un tema que nombra varios contenidos tiene varias.
+    lessonsFor(topic) {
+      if (Array.isArray(topic.lessons) && topic.lessons.length) return topic.lessons.map((id) => lessons[id]).filter(Boolean).slice(0, MAX_PARTS);
+      if (topic.lesson) return lessons[topic.lesson] ? [lessons[topic.lesson]] : [];
+      if (topic.info) return [];
+      return matchLessons(topic.name, kl).map((id) => lessons[id]);
+    },
+    // Clase del tema: una lección o la combinación de varias (se arma una vez y se reutiliza).
     lessonFor(topic) {
-      if (topic.lesson) return lessons[topic.lesson] || null;
-      if (topic.info) return null;
-      const n = norm(topic.name);
-      const hit = keywordList.find(([k]) => n.includes(k));
-      return hit ? lessons[hit[1]] : null;
+      const list = this.lessonsFor(topic);
+      if (list.length < 2) return list[0] || null;
+      const key = list.map((l) => l.id).join('+');
+      if (!merged.has(key)) merged.set(key, mergeLessons(list));
+      return merged.get(key);
     },
   };
   cache = { at: Date.now(), data };

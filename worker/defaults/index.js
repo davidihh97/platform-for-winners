@@ -15,12 +15,14 @@ import utnEst from './utn/estadistica.js';
 import utnEmp from './utn/emprendimiento.js';
 import { commonLessons, EXTRA_KEYWORDS, adjustUni, finishUni } from './comun/index.js';
 import { applyExtra } from './extra/index.js';
+import { keywordList } from '../match.js';
 
 // 1: UTN. 2: lecciones comunes y temarios de referencia. 3: términos. 4: clases interactivas (Matemática UTN).
 // 5: todas las clases revisadas y ampliadas (worker/defaults/extra/).
+// 7: temas que nombran varios contenidos llevan todas sus lecciones (clase combinada).
 // 6: lecciones para los temas que faltaban (comun/ampliacion.js) y temas informativos (requisitos y pruebas prácticas).
 // Al subir la versión se agregan los documentos nuevos y se actualizan los que nadie editó desde el panel.
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 
 const UTN_SUBJECTS = [
   ['mat', 'Matemática', utnMat],
@@ -57,11 +59,12 @@ export function buildDefaults() {
     applyExtra(EXTRA_KEYWORDS[l.id] ? { ...l, keywords: [...new Set([...(l.keywords || []), ...EXTRA_KEYWORDS[l.id]])] } : l)
   );
   const titles = Object.fromEntries(lessons.map((l) => [l.id, l.title]));
+  const kl = keywordList(Object.fromEntries(lessons.map((l) => [l.id, l])));
   const unis = catalog.universities.map((u) => {
     const { topics, ...rest } = u;
     void topics;
     const base = { ...rest, visible: true };
-    return base.id === 'utn' ? utn(base) : finishUni(adjustUni(base), titles);
+    return base.id === 'utn' ? utn(base) : finishUni(adjustUni(base), titles, kl);
   });
   return [
     { key: 'general', kind: 'general', title: 'General', value: general },
